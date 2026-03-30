@@ -1,0 +1,144 @@
+{% extends "admin_base.html" %}
+
+{% block content %}
+<div style="padding: 30px; max-width: 1400px; margin: auto; color: white;">
+    <h1 style="color: #00d4ff;">BharatNavX Command Center</h1>
+    <div style="margin-bottom: 25px; position: relative; max-width: 500px;">
+    <input type="text" id="adminSearch" onkeyup="filterTables()" placeholder="🔍 Search users, areas, or places..." 
+           style="width: 100%; padding: 12px 20px; border-radius: 25px; border: 1px solid #334155; background: #1e293b; color: white; font-size: 1rem; outline: none; transition: 0.3s;">
+</div>
+
+    <section style="background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 40px;">
+        <h2 style="color: #f59e0b;">👥 User Logins & Signups</h2>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <tr style="text-align: left; border-bottom: 2px solid #475569; color: #94a3b8;">
+                <th style="padding: 10px;">ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+            {% for user in users %}
+            <tr style="border-bottom: 1px solid #334155;">
+                <td style="padding: 12px;">{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ 'Admin' if user.is_admin else 'User' }}</td>
+                <td>
+                    <form action="/admin/delete_user/{{ user.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to remove {{ user.username }}?');">
+                        <button type="submit" style="color: #ef4444; background: none; border: 1px solid #ef4444; padding: 4px 8px; border-radius: 4px; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='#ef4444'; this.style.color='white';" onmouseout="this.style.background='none'; this.style.color='#ef4444';">
+                            Remove
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section style="background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 40px;">
+        <h2 style="color: #10b981;">🏙️ Hyderabad Localities (Settlement Module)</h2>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <tr style="text-align: left; border-bottom: 2px solid #475569; color: #94a3b8;">
+                <th style="padding: 10px;">Area</th>
+                <th>Rent Amount</th>
+                <th>Safety Score</th>
+                <th>Patrol Status</th>
+                <th>Action</th>
+            </tr>
+            {% for loc in localities %}
+            <tr style="border-bottom: 1px solid #334155;">
+                <td style="padding: 12px;">{{ loc.Area }}</td>
+                <td>₹{{ loc['Rent Amount'] }}</td>
+                <td>⭐ {{ loc['Safety Rating (1-10)'] }}</td>
+                <td>{{ loc['Police Patrol Status'] }}</td>
+                <td>
+                    <button onclick="openEditModal('{{ loc.id }}', '{{ loc.Area }}', '{{ loc['Rent Amount'] }}', '{{ loc['Safety Rating (1-10)'] }}')" 
+                            style="color: #00d4ff; background: none; border: 1px solid #00d4ff; padding: 4px 8px; border-radius: 4px; cursor: pointer;">
+                        Edit Data
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section style="background: #1e293b; padding: 20px; border-radius: 12px;">
+        <h2 style="color: #00d4ff;">📍 Modify Tourism Places</h2>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <tr style="text-align: left; border-bottom: 2px solid #475569; color: #94a3b8;">
+                <th style="padding: 10px;">Place Name</th>
+                <th>Category</th>
+                <th>Rating</th>
+                <th>Edit Data</th>
+            </tr>
+            {% for place in places %}
+            <tr style="border-bottom: 1px solid #334155;">
+                <td style="padding: 12px;">{{ place.name }}</td>
+                <td>{{ place.category }}</td>
+                <td>⭐ {{ place.rating }}</td>
+                <td>
+                    <button style="color: #10b981; background: none; border: 1px solid #10b981; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Edit Details</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+</div>
+
+<div id="editModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:#1e293b; padding:25px; border-radius:15px; border:2px solid #00d4ff; z-index:1000; width:350px; box-shadow: 0 0 20px rgba(0,0,0,0.5);">
+    <h3 id="modalTitle" style="color:#00d4ff; margin-top:0;">Edit Locality</h3>
+    <form id="editForm" method="POST">
+        <label style="color: #94a3b8;">Rent Amount (₹):</label><br>
+        <input type="number" name="rent_amount" id="modalRent" style="width:100%; padding:8px; margin:10px 0; background:#0f172a; border:1px solid #334155; color:white;"><br>
+        
+        <label style="color: #94a3b8;">Safety Rating (1-10):</label><br>
+        <input type="number" name="safety_rating" id="modalSafety" style="width:100%; padding:8px; margin:10px 0; background:#0f172a; border:1px solid #334155; color:white;"><br>
+
+        <button type="submit" style="background:#10b981; color:white; width:100%; padding:10px; border:none; border-radius:5px; cursor:pointer; font-weight:bold; margin-top:10px;">SAVE CHANGES</button>
+        <button type="button" onclick="document.getElementById('editModal').style.display='none'" style="background:none; color:#94a3b8; width:100%; border:none; margin-top:10px; cursor:pointer;">Cancel</button>
+    </form>
+</div>
+
+<script>
+function openEditModal(id, area, rent, safety) {
+    document.getElementById('editModal').style.display = 'block';
+    document.getElementById('modalTitle').innerText = "Editing: " + area;
+    document.getElementById('modalRent').value = rent;
+    document.getElementById('modalSafety').value = safety;
+    
+    document.getElementById('editForm').action = "/admin/update_locality/" + id;
+}
+
+// Close modal if clicked outside
+window.onclick = function(event) {
+    let modal = document.getElementById('editModal');
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+function filterTables() {
+    // 1. Get the search text
+    let input = document.getElementById("adminSearch");
+    let filter = input.value.toLowerCase();
+    
+    // 2. Target all table rows (except the header rows)
+    let rows = document.querySelectorAll("tr:not([style*='border-bottom: 2px'])");
+
+    rows.forEach(row => {
+        // We only want to filter rows inside the <tbody> areas
+        if (row.closest('section')) {
+            let text = row.textContent.toLowerCase();
+            // 3. Show/Hide based on match
+            if (text.includes(filter)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        }
+    });
+}
+
+</script>
+{% endblock %}

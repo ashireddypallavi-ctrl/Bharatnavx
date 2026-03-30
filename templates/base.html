@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<!-- SEO Meta Tags -->
+<meta name="description" content="BharatNavX - Official Smart Tourism Platform for Hyderabad. Explore 40+ areas, 100+ places, heritage sites, restaurants, shopping zones and plan perfect trips with AI-powered itineraries.">
+<meta name="keywords" content="Hyderabad tourism, travel guide, attractions, places to visit, trip planner, heritage sites, restaurants, shopping, hotels, Hyderabad travel">
+<meta name="author" content="BharatNavX - Smart Tourism">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="language" content="English">
+<meta name="revisit-after" content="7 days">
+<meta name="distribution" content="global">
+
+<!-- Open Graph (Social Media) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="BharatNavX - Smart Tourism Platform for Hyderabad">
+<meta property="og:description" content="Discover Hyderabad with AI-powered trip planning. Explore 100+ attractions, curated itineraries, and authentic experiences.">
+<meta property="og:url" content="https://bharatnavx.in">
+<meta property="og:site_name" content="BharatNavX">
+<meta property="og:image" content="{{ url_for('static', filename='images/og-image.png', _external=True) if url_for('static', filename='images/og-image.png', _external=True) else 'https://bharatnavx.in/static/images/og-image.png' }}">
+<meta property="og:locale" content="en_IN">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BharatNavX - Smart Tourism Platform">
+<meta name="twitter:description" content="Plan your perfect Hyderabad trip with AI-powered recommendations">
+<meta name="twitter:creator" content="@BharatNavX">
+
+<!-- Canonical & Alternative Links -->
+<link rel="canonical" href="https://bharatnavx.in{{ request.path }}">
+<link rel="alternate" hreflang="en" href="https://bharatnavx.in">
+
+<!-- Security & Verification -->
+<meta name="google-site-verification" content="YOUR_GOOGLE_VERIFICATION_CODE">
+<meta name="msvalidate.01" content="YOUR_BING_VERIFICATION_CODE">
+
+<!-- Schema.org Structured Data -->
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TouristInformationCenter",
+  "name": "BharatNavX",
+  "description": "Official Smart Tourism Platform for Hyderabad",
+  "url": "https://bharatnavx.in",
+  "logo": "https://bharatnavx.in/static/images/logo.png",
+  "sameAs": [
+    "https://www.facebook.com/bharatnavx",
+    "https://www.instagram.com/bharatnavx",
+    "https://www.twitter.com/bharatnavx"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "Tourism Support",
+    "telephone": "+91-XXXXXXXXXX",
+    "email": "support@bharatnavx.in"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Smart City Division, Hyderabad",
+    "addressLocality": "Hyderabad",
+    "addressRegion": "Telangana",
+    "postalCode": "500001",
+    "addressCountry": "IN"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": "17.3850",
+    "longitude": "78.4867"
+  }
+}</script>
+
+<title>{% block title %}BharatNavX - Smart Tourism Platform for Hyderabad{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+
+<!-- Performance & Security Headers -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https:">
+<meta name="theme-color" content="#0D3B6E">
+<meta name="color-scheme" content="light dark">
+{% block css %}{% endblock %}
+<style>
+/* ════ SPLASH SCREEN ════ */
+#splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0D3B6E,#0a1628);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+#splash::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 40% 40%,rgba(27,79,138,.5) 0%,transparent 60%),radial-gradient(circle at 70% 70%,rgba(245,158,11,.06) 0%,transparent 50%);}
+#splash::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(21,101,192,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(21,101,192,.04) 1px,transparent 1px);background-size:48px 48px;}
+.gov-strip{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#F59E0B,#F4511E,#1565C0,#F59E0B);background-size:200% auto;animation:stripSlide 3s linear infinite;z-index:3;}
+@keyframes stripSlide{to{background-position:200% center}}
+.float-item{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;animation:floatAnim var(--dur) ease-in-out infinite var(--delay) both,fadeInItem .8s ease var(--delay) both;opacity:0;}
+@keyframes fadeInItem{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes floatAnim{0%,100%{transform:translateY(0) rotate(var(--rot))}50%{transform:translateY(var(--drift)) rotate(calc(var(--rot) + 4deg))}}
+.float-emoji{font-size:var(--size);filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
+.float-label{font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);white-space:nowrap;text-shadow:0 2px 8px rgba(0,0,0,.6);}
+.splash-content{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+.splash-emblem{width:100px;height:100px;background:linear-gradient(135deg,#1565C0,#0D3B6E);border:2px solid rgba(245,158,11,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.8rem;box-shadow:0 0 0 10px rgba(245,158,11,.07),0 0 0 20px rgba(245,158,11,.03),0 20px 60px rgba(0,0,0,.5);animation:splashEmblemIn 1s cubic-bezier(.34,1.56,.64,1) .3s both;}
+@keyframes splashEmblemIn{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.splash-brand-name{font-size:3rem;font-weight:900;letter-spacing:-.02em;color:#fff;line-height:1;text-shadow:0 0 40px rgba(245,158,11,.3);white-space:nowrap;overflow:hidden;border-right:3px solid #F59E0B;width:0;animation:splashType 1.4s steps(10,end) 1s forwards,splashBlink .7s step-end infinite 1s;}
+.splash-brand-name span{color:#F59E0B;}
+@keyframes splashType{from{width:0}to{width:100%;border-right-color:transparent}}
+@keyframes splashBlink{0%,100%{border-right-color:#F59E0B}50%{border-right-color:transparent}}
+.splash-brand-line{width:80px;height:2px;background:linear-gradient(90deg,transparent,#F59E0B,transparent);animation:splashLineExp .8s ease 2.6s both;transform:scaleX(0);}
+@keyframes splashLineExp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.splash-brand-sub{font-size:.75rem;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.4);animation:splashFadeUp .6s ease 2.8s both;opacity:0;}
+.splash-badge{padding:9px 22px;border:1px solid rgba(245,158,11,.25);border-radius:4px;font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);animation:splashFadeUp .8s ease 3s both;opacity:0;display:flex;align-items:center;gap:8px;}
+.splash-badge-dot{width:6px;height:6px;background:#F59E0B;border-radius:50%;animation:splashBadgeBlink 1.5s ease infinite;}
+@keyframes splashBadgeBlink{0%,100%{opacity:1}50%{opacity:.2}}
+.splash-prog-wrap{width:320px;animation:splashFadeUp .8s ease 3.2s both;opacity:0;}
+.splash-prog-top{display:flex;justify-content:space-between;margin-bottom:8px;font-size:.63rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.splash-prog-pct{color:#F59E0B;font-weight:700;}
+.splash-prog-track{width:100%;height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.splash-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#1565C0,#F59E0B);border-radius:2px;animation:splashProgGrow 5.5s ease-out 3.5s forwards;}
+@keyframes splashProgGrow{0%{width:0%}30%{width:35%}60%{width:70%}85%{width:88%}100%{width:100%}}
+.splash-skip{position:absolute;bottom:28px;right:36px;padding:7px 20px;background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.3);font-size:.72rem;font-weight:600;letter-spacing:.08em;border-radius:4px;cursor:pointer;transition:all .2s;z-index:5;animation:splashFadeUp .5s ease 4s both;}
+.splash-skip:hover{border-color:rgba(245,158,11,.4);color:rgba(245,158,11,.8);}
+.splash-skyline{position:absolute;bottom:0;left:0;right:0;height:120px;animation:splashSkyRise 1.2s ease .2s both;z-index:3;}
+@keyframes splashSkyRise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.03)}}
+</style>
+</head>
+<body>
+
+<!-- ════ SPLASH SCREEN ════ -->
+<div id="splash">
+  <div class="gov-strip"></div>
+
+  <div class="float-item" style="top:8%;left:6%;--dur:4s;--delay:3.2s;--drift:-18px;--rot:-6deg;--size:2.8rem;">
+    <div class="float-emoji">🍛</div><div class="float-label">Biryani</div>
+  </div>
+  <div class="float-item" style="top:12%;left:22%;--dur:5s;--delay:3.5s;--drift:-14px;--rot:4deg;--size:2.4rem;">
+    <div class="float-emoji">🍪</div><div class="float-label">Osmania Biscuit</div>
+  </div>
+  <div class="float-item" style="top:7%;right:8%;--dur:4.5s;--delay:3.8s;--drift:-20px;--rot:8deg;--size:2.6rem;">
+    <div class="float-emoji">💎</div><div class="float-label">Pearls</div>
+  </div>
+  <div class="float-item" style="top:14%;right:22%;--dur:3.8s;--delay:4s;--drift:-12px;--rot:-4deg;--size:2.4rem;">
+    <div class="float-emoji">📿</div><div class="float-label">Laad Bazaar Bangles</div>
+  </div>
+  <div class="float-item" style="top:42%;left:3%;--dur:5.5s;--delay:3.4s;--drift:-16px;--rot:5deg;--size:2.5rem;">
+    <div class="float-emoji">🍖</div><div class="float-label">Haleem</div>
+  </div>
+  <div class="float-item" style="top:40%;right:4%;--dur:4.2s;--delay:3.6s;--drift:-18px;--rot:-7deg;--size:2.5rem;">
+    <div class="float-emoji">☕</div><div class="float-label">Irani Chai</div>
+  </div>
+  <div class="float-item" style="top:26%;left:2%;--dur:4.6s;--delay:4.8s;--drift:-14px;--rot:-8deg;--size:2rem;">
+    <div class="float-emoji">💍</div><div class="float-label">Nizami Jewellery</div>
+  </div>
+  <div class="float-item" style="top:28%;right:2%;--dur:5.2s;--delay:4.6s;--drift:-22px;--rot:10deg;--size:2rem;">
+    <div class="float-emoji">🪁</div><div class="float-label">Uttarayan</div>
+  </div>
+  <div class="float-item" style="top:75%;left:8%;--dur:5s;--delay:5s;--drift:-10px;--rot:4deg;--size:2.2rem;">
+    <div class="float-emoji">🛺</div><div class="float-label">Auto Rickshaw</div>
+  </div>
+  <div class="float-item" style="top:60%;right:5%;--dur:4.8s;--delay:4.4s;--drift:-16px;--rot:-5deg;--size:2.3rem;">
+    <div class="float-emoji">🧈</div><div class="float-label">Bun Maska</div>
+  </div>
+
+  <div class="splash-content">
+    <div class="splash-emblem">🕌</div>
+    <div class="splash-brand-name">Bharat<span>NavX</span></div>
+    <div class="splash-brand-line"></div>
+    <div class="splash-brand-sub">Smart Tourism · City of Pearls · Hyderabad</div>
+    <div class="splash-badge">
+      <div class="splash-badge-dot"></div>
+      Official Smart Tourism Platform
+    </div>
+    <div class="splash-prog-wrap">
+      <div class="splash-prog-top">
+        <span id="splashProgText">Initialising system…</span>
+        <span class="splash-prog-pct" id="splashProgPct">0%</span>
+      </div>
+      <div class="splash-prog-track"><div class="splash-prog-fill"></div></div>
+    </div>
+  </div>
+
+  <button class="splash-skip" onclick="closeSplash()">Skip →</button>
+
+  <div class="splash-skyline">
+    <svg viewBox="0 0 900 120" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(245,158,11,0.28)"/>
+          <stop offset="100%" stop-color="rgba(245,158,11,0.05)"/>
+        </linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g filter="url(#glow)" opacity=".75">
+        <rect x="400" y="35" width="100" height="85" fill="url(#sg)"/><rect x="415" y="58" width="70" height="62" fill="url(#sg)"/>
+        <ellipse cx="450" cy="92" rx="13" ry="16" fill="#0a1628"/>
+        <rect x="402" y="42" width="15" height="78" fill="url(#sg)"/><rect x="483" y="42" width="15" height="78" fill="url(#sg)"/>
+        <polygon points="402,42 417,42 409,26" fill="url(#sg)"/><polygon points="483,42 498,42 490,26" fill="url(#sg)"/>
+        <ellipse cx="450" cy="35" rx="20" ry="11" fill="url(#sg)"/>
+        <polygon points="440,35 460,35 450,14" fill="url(#sg)"/>
+        <circle cx="450" cy="12" r="5" fill="#F59E0B" opacity=".7"/>
+      </g>
+      <g opacity=".4">
+        <rect x="40" y="55" width="150" height="65" fill="url(#sg)"/><polygon points="40,55 115,22 190,55" fill="url(#sg)"/>
+        <rect x="68" y="38" width="14" height="47" fill="url(#sg)"/><rect x="148" y="38" width="14" height="47" fill="url(#sg)"/>
+        <rect x="98" y="70" width="36" height="50" fill="url(#sg)"/><ellipse cx="116" cy="70" rx="18" ry="9" fill="url(#sg)"/>
+      </g>
+      <g opacity=".3">
+        <rect x="215" y="52" width="28" height="68" fill="url(#sg)"/><rect x="249" y="65" width="22" height="55" fill="url(#sg)"/>
+        <rect x="277" y="48" width="34" height="72" fill="url(#sg)"/><rect x="520" y="72" width="20" height="48" fill="url(#sg)"/>
+        <rect x="546" y="60" width="26" height="60" fill="url(#sg)"/><rect x="578" y="50" width="32" height="70" fill="url(#sg)"/>
+      </g>
+      <g opacity=".38">
+        <rect x="655" y="18" width="38" height="102" fill="url(#sg)"/><rect x="698" y="32" width="30" height="88" fill="url(#sg)"/>
+        <rect x="734" y="46" width="24" height="74" fill="url(#sg)"/><rect x="764" y="24" width="42" height="96" fill="url(#sg)"/>
+        <rect x="812" y="50" width="26" height="70" fill="url(#sg)"/>
+        <rect x="660" y="28" width="5" height="5" fill="rgba(245,158,11,.3)"/>
+        <rect x="770" y="34" width="6" height="6" fill="rgba(245,158,11,.3)"/>
+      </g>
+      <line x1="0" y1="120" x2="900" y2="120" stroke="rgba(245,158,11,.15)" stroke-width="1"/>
+      <ellipse cx="450" cy="120" rx="280" ry="8" fill="rgba(245,158,11,.04)"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ════ NAVBAR ════ -->
+<nav class="nav">
+  <a href="{{ url_for('home') }}" class="nav-brand">
+    <div class="nav-brand-mark">🕌</div>
+    <div class="nav-brand-text">
+      <div class="nav-brand-name">BharatNavX</div>
+      <div class="nav-brand-sub">Smart Tourism System</div>
+    </div>
+  </a>
+
+  <div class="nav-search-wrap">
+    <input type="text" id="navSearch"
+      placeholder="Search places, food, areas…"
+      onkeydown="if(event.key==='Enter') navGo()">
+    <button class="nav-search-btn" onclick="navGo()">🔍 Search</button>
+  </div>
+
+  <div class="nav-links">
+    <a href="{{ url_for('home') }}"       class="nav-lk {% if pg=='home'  %}active{% endif %}">Home</a>
+    <a href="{{ url_for('tour_input') }}" class="nav-lk {% if pg=='tour'  %}active{% endif %}">Plan Trip</a>
+    <a href="{{ url_for('locality') }}"   class="nav-lk {% if pg=='local' %}active{% endif %}">Find Locality</a>
+    {% if session.get('is_admin') %}
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-lk" style="color:#10b981;font-weight:700;border:1.5px solid #10b981;padding:6px 14px;border-radius:6px;">📊 Dashboard</a>
+    {% endif %}
+    <a href="{{ url_for('tour_input') }}" class="nav-btn">Plan My Trip ✈️</a>
+    <a href="{{ url_for('auth.logout') }}" class="nav-btn" style="background:#ef4444;color:#fff;margin-left:8px;">Logout</a>
+  </div>
+</nav>
+
+<!-- ════ SEARCH OVERLAY (Hyderabad visualization animation) ════ -->
+<div id="sov">
+  <div class="sov-stage" id="sovStage">
+    <!-- Mind-blowing Hyderabad city animation -->
+    <div class="anim-plane">
+      <div class="outer-ring"></div>
+      <div class="city-dot" style="top: 20%; left: 25%; animation-delay: 0s;"></div>
+      <div class="city-dot" style="top: 35%; left: 45%; animation-delay: 0.3s;"></div>
+      <div class="city-dot" style="top: 45%; left: 30%; animation-delay: 0.6s;"></div>
+      <div class="city-dot" style="top: 25%; left: 60%; animation-delay: 0.9s;"></div>
+      <div class="city-dot" style="top: 50%; left: 70%; animation-delay: 1.2s;"></div>
+      <div class="city-dot" style="top: 40%; left: 75%; animation-delay: 1.5s;"></div>
+      <div class="city-dot" style="top: 55%; left: 50%; animation-delay: 1.8s;"></div>
+    </div>
+  </div>
+  <div class="sov-title" id="sovTitle">🗺️ Exploring Hyderabad…</div>
+  <div class="sov-sub" id="sovSub">Discovering authentic experiences across every corner</div>
+  <div class="sov-bar"><div class="sov-progress" id="sovBar"></div></div>
+</div>
+
+{% block content %}{% endblock %}
+
+<!-- ════ FOOTER ════ -->
+<footer class="footer" style="background:linear-gradient(135deg,rgba(13,59,110,.95),rgba(11,14,20,.98));border-top:2px solid rgba(245,158,11,.2);padding:48px 24px 24px;margin-top:64px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <!-- Main Footer Content -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:32px;margin-bottom:32px;">
+      <!-- Brand Section -->
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div class="footer-logo-mark" style="font-size:1.8rem;">🕌</div>
+          <div style="display:flex;flex-direction:column;">
+            <div class="footer-logo-name" style="font-size:1.1rem;font-weight:800;">BharatNavX</div>
+            <div style="font-size:.72rem;color:rgba(255,255,255,.5);">Smart Tourism Platform</div>
+          </div>
+        </div>
+        <p style="font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.6;">Official platform for discovering Hyderabad's rich heritage, culture, and attractions.</p>
+      </div>
+      
+      <!-- Explore Links -->
+      <div>
+        <div style="font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:12px;">Explore</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">
+          <li><a href="{{ url_for('home') }}" class="footer-qlink">🏠 Home</a></li>
+          <li><a href="{{ url_for('tour_input') }}" class="footer-qlink">✈️ Plan Trip</a></li>
+          <li><a href="{{ url_for('locality') }}" class="footer-qlink">📍 Find Locality</a></li>
+          <li><a href="{{ url_for('about') }}" class="footer-qlink">ℹ️ About</a></li>
+        </ul>
+      </div>
+      
+      <!-- Categories -->
+      <div>
+        <div style="font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:12px;">Categories</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <a href="{{ url_for('tour_input') }}" class="footer-qlink">🏛️ Heritage</a>
+          <a href="{{ url_for('tour_input') }}" class="footer-qlink">🍛 Food</a>
+          <a href="{{ url_for('tour_input') }}" class="footer-qlink">🌿 Nature</a>
+          <a href="{{ url_for('tour_input') }}" class="footer-qlink">💧 Lakes</a>
+          <a href="{{ url_for('tour_input') }}" class="footer-qlink">🛍️ Shopping</a>
+          <a href="{{ url_for('tour_input') }}" class="footer-qlink">🎢 Fun</a>
+        </div>
+      </div>
+      
+      <!-- Legal & Support -->
+      <div>
+        <div style="font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:12px;">Legal</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">
+          <li><a href="{{ url_for('privacy') }}" class="footer-qlink">🔒 Privacy Policy</a></li>
+          <li><a href="{{ url_for('terms') }}" class="footer-qlink">📋 Terms & Conditions</a></li>
+          <li><a href="javascript:void(0)" onclick="openFeedback()" class="footer-qlink">💬 Feedback</a></li>
+          <li><a href="mailto:support@bharatnavx.in" class="footer-qlink">✉️ Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <!-- Divider -->
+    <div style="height:1px;background:rgba(255,255,255,.1);margin-bottom:20px;"></div>
+    
+    <!-- Bottom Footer -->
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:.75rem;color:rgba(255,255,255,.4);">
+      <div>
+        <p><strong>BharatNavX © 2026</strong> | Official Smart Tourism Platform for Hyderabad</p>
+        <p style="margin-top:4px;">Developed by Smart City Division | Telangana, India</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span>📧 support@bharatnavx.in</span>
+        <span>|</span>
+        <span>📞 +91-XXXXXXXXXX</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════ FEEDBACK MODAL ════ -->
+<div id="fbModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;margin:16px;box-shadow:0 24px 64px rgba(0,0,0,.2);animation:fadeUp .3s ease both;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-size:1.05rem;font-weight:800;color:var(--blue3);">Share Your Feedback</div>
+        <div style="font-size:.76rem;color:var(--text3);margin-top:2px;">Help us improve Hyderabad Smart Tourism</div>
+      </div>
+      <button onclick="closeFeedback()" style="background:var(--bg);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:.75rem;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">Rate your experience</div>
+      <div id="starRow" style="display:flex;gap:6px;">
+        <span class="fb-star" data-v="1" onclick="rateStar(1)" style="font-size:1.6rem;cursor:pointer;opacity:.3;transition:all .15s;">⭐</span>
+        <span class="fb-star" data-v="2" onclick="rateStar(2)" style="font-size:1.6rem;cursor:pointer;opacity:.3;transition:all .15s;">⭐</span>
+        <span class="fb-star" data-v="3" onclick="rateStar(3)" style="font-size:1.6rem;cursor:pointer;opacity:.3;transition:all .15s;">⭐</span>
+        <span class="fb-star" data-v="4" onclick="rateStar(4)" style="font-size:1.6rem;cursor:pointer;opacity:.3;transition:all .15s;">⭐</span>
+        <span class="fb-star" data-v="5" onclick="rateStar(5)" style="font-size:1.6rem;cursor:pointer;opacity:.3;transition:all .15s;">⭐</span>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-size:.75rem;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">Category</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="fb-tag" onclick="pickTag(this)" style="padding:5px 12px;font-size:.72rem;font-weight:600;border:1.5px solid var(--border2);background:var(--bg);color:var(--text2);border-radius:20px;cursor:pointer;transition:all .18s;">General</button>
+        <button class="fb-tag" onclick="pickTag(this)" style="padding:5px 12px;font-size:.72rem;font-weight:600;border:1.5px solid var(--border2);background:var(--bg);color:var(--text2);border-radius:20px;cursor:pointer;transition:all .18s;">Bug Report</button>
+        <button class="fb-tag" onclick="pickTag(this)" style="padding:5px 12px;font-size:.72rem;font-weight:600;border:1.5px solid var(--border2);background:var(--bg);color:var(--text2);border-radius:20px;cursor:pointer;transition:all .18s;">Suggestion</button>
+        <button class="fb-tag" onclick="pickTag(this)" style="padding:5px 12px;font-size:.72rem;font-weight:600;border:1.5px solid var(--border2);background:var(--bg);color:var(--text2);border-radius:20px;cursor:pointer;transition:all .18s;">Missing Place</button>
+        <button class="fb-tag" onclick="pickTag(this)" style="padding:5px 12px;font-size:.72rem;font-weight:600;border:1.5px solid var(--border2);background:var(--bg);color:var(--text2);border-radius:20px;cursor:pointer;transition:all .18s;">Other</button>
+      </div>
+    </div>
+
+    <textarea id="fbMsg" placeholder="Tell us what you think — any place missing? Something broken? Ideas welcome!" style="width:100%;padding:11px 14px;border:1.5px solid var(--border2);border-radius:8px;font-family:'Inter',sans-serif;font-size:.84rem;color:var(--text);resize:none;height:90px;outline:none;margin-bottom:14px;"></textarea>
+
+    <button onclick="submitFeedback()" style="width:100%;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;" onmouseover="this.style.background='var(--blue3)'" onmouseout="this.style.background='var(--blue)'">
+      Send Feedback →
+    </button>
+  </div>
+</div>
+
+<!-- ════ CHATBOT FAB ════ -->
+<button id="chatFab" onclick="togChat()" title="Ask the Hyderabad Assistant">
+  <span id="chatFabIco">💬</span>
+  <span class="fab-pip"></span>
+  <span class="fab-label">Ask anything</span>
+</button>
+
+<!-- ════ CHAT WINDOW ════ -->
+<div id="chatBox">
+  <div class="chat-head">
+    <div class="chat-head-av">🤖</div>
+    <div class="chat-head-info">
+      <div class="chat-head-name">Hyderabad Assistant</div>
+      <div class="chat-head-stat">
+        <span class="chat-head-dot"></span> Online · Ask me anything
+      </div>
+    </div>
+    <button class="chat-head-close" onclick="togChat()">✕</button>
+  </div>
+
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="msg-bot-row">
+      <div class="msg-bot-av">🤖</div>
+      <div class="msg-bot">
+        <div class="msg-bot-title">🙏 Namaste! I'm your Hyderabad Guide</div>
+        Ask me about any place, food spot, heritage site, entry fee or area in Hyderabad. I'll give you clear, structured answers!<br><br>
+        <em style="color:var(--text4);font-size:.8rem">Try the quick prompts below ↓</em>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-prompts">
+    <button class="cpill" onclick="qAsk('Tell me about Charminar')">🏛 Charminar</button>
+    <button class="cpill" onclick="qAsk('Best biryani in Hyderabad')">🍛 Biryani</button>
+    <button class="cpill" onclick="qAsk('Free entry places')">🆓 Free Places</button>
+    <button class="cpill" onclick="qAsk('Golconda Fort details')">🏰 Golconda</button>
+    <button class="cpill" onclick="qAsk('Best areas to visit')">📍 Areas</button>
+    <button class="cpill" onclick="qAsk('Heritage sites list')">🏺 Heritage</button>
+  </div>
+
+  <div class="chat-input-bar">
+    <input id="chatInput" placeholder="Type your question here…"
+      onkeydown="if(event.key==='Enter') sendChat()">
+    <button class="chat-send" onclick="sendChat()">Send →</button>
+  </div>
+</div>
+
+<!-- ════ VOICE FAB ════ -->
+<button id="voiceFab" onclick="togVoice()" title="Voice Assistant">🎙️</button>
+
+<!-- ════ VOICE PANEL ════ -->
+<div id="voicePanel">
+  <div class="vp-head">
+    <div class="vp-head-ico">🎙️</div>
+    <div>
+      <div class="vp-head-name">Voice Guide</div>
+      <div class="vp-head-sub">Speak to navigate</div>
+    </div>
+    <button class="vp-close" onclick="togVoice()">✕</button>
+  </div>
+  <div class="vp-body">
+    <div id="vStatus">Click Start then speak a command or question about Hyderabad.</div>
+    <div class="vp-btns">
+      <button class="vbtn vbtn-go"   id="vStart" onclick="startVoice()">🎙️ Start</button>
+      <button class="vbtn vbtn-stop" id="vStop"  onclick="stopVoice()" style="display:none">⏹ Stop</button>
+    </div>
+  </div>
+  <div class="vp-cmds">
+    <div class="vcmd"><strong>"Go to home"</strong> Navigate home</div>
+    <div class="vcmd"><strong>"Plan my trip"</strong> Trip planner</div>
+    <div class="vcmd"><strong>"Find locality"</strong> Browse areas</div>
+    <div class="vcmd"><strong>"About Charminar"</strong> Place details</div>
+    <div class="vcmd"><strong>"Best biryani"</strong> Food guide</div>
+  </div>
+</div>
+
+<!-- ════ VOICE ASSISTANT FAB ════ -->
+<div style="position:fixed;bottom:100px;right:24px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+  <div id="voiceStatus" style="background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:8px;font-size:0.85rem;max-width:280px;opacity:0.6;transition:all 0.3s;text-align:right;">✨ Ready. Click 🎤</div>
+  <button id="voiceMicBtn" onclick="toggleVoice()" style="width:64px;height:64px;border-radius:50%;border:none;background:linear-gradient(135deg, #1565C0, #0D3B6E);color:#fff;font-size:1.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(21, 101, 192, 0.35);transition:all 0.3s ease;font-weight:700;">🎤 Listen</button>
+</div>
+
+<div id="realPlane" style="display: none;">✈️</div>
+<script src="{{ url_for('static',filename='js/main.js') }}"></script>
+<script src="{{ url_for('static',filename='js/voice-assistant.js') }}"></script>
+{% block js %}{% endblock %}
+<script>
+/* ══════════════════ NAV SEARCH ══════════════════ */
+function navGo() {
+  const q = (document.getElementById('navSearch').value || '').trim();
+  if (q) window.location.href = '/locality?q=' + encodeURIComponent(q);
+}
+
+/* ══════════════════ SEARCH OVERLAY ══════════════════ */
+const sovAnims = {
+  flight:   { stage: `<div style="display: flex; gap: 18px; align-items: center; justify-content: center; font-size: 2.5rem;"><span style="animation: fadeIn 0.6s ease;">🗺️</span><span style="animation: fadeIn 0.6s ease 0.2s backwards;">📍</span><span style="animation: fadeIn 0.6s ease 0.4s backwards;">🏛️</span></div>`, title: '🗺️ Exploring Hyderabad…', sub: 'Discovering authentic experiences across every corner' },
+  food:     { stage: `<div class="anim-food"><span class="food-e">🍛</span><span class="food-e">🍗</span><span class="food-e">🧆</span><span class="food-e">☕</span></div>`, title: 'Finding the best food…', sub: 'Biryani, haleem, irani chai & more' },
+  heritage: { stage: `<div class="anim-her"><span class="her-e">🏛️</span><span class="her-e">🕌</span><span class="her-e">🏰</span></div>`, title: 'Exploring heritage & history…', sub: 'Charminar, Golconda & royal palaces' },
+  nature:   { stage: `<div class="anim-nat"><span class="nat-e">🌿</span><span class="nat-e">🦚</span><span class="nat-e">🌳</span></div>`, title: 'Into nature & parks…', sub: 'KBR Park, Zoo, Mrugavani & lakes' },
+  shopping: { stage: `<div class="anim-shop"><span class="shop-e">🛍️</span><span class="shop-e">💎</span><span class="shop-e">🛒</span></div>`, title: 'Finding the best shops…', sub: 'Pearls, Laad Bazaar & markets' },
+  lake:     { stage: `<div class="anim-lake"><span class="lake-e">🌊</span><span class="lake-e">💧</span><span class="lake-e">🚣</span></div>`, title: 'Discovering lakes & waterways…', sub: 'Hussain Sagar, Necklace Road & more' },
+};
+
+function showOverlay(type) {
+  const cfg = sovAnims[type] || sovAnims.flight;
+  document.getElementById('sovStage').innerHTML = cfg.stage;
+  document.getElementById('sovTitle').textContent = cfg.title;
+  document.getElementById('sovSub').textContent   = cfg.sub;
+  document.getElementById('sovBar').style.animation = 'none';
+  setTimeout(() => document.getElementById('sovBar').style.animation = '', 10);
+  document.getElementById('sov').classList.add('on');
+}
+function hideOverlay() { document.getElementById('sov').classList.remove('on'); }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.querySelector('form[action*="plan"]');
+  if (!form) return;
+  form.addEventListener('submit', () => {
+    const cats = Array.from(form.querySelectorAll('input[name=categories]:checked')).map(c => c.value);
+    let t = 'flight';
+    if      (cats.some(c => /food|dining/i.test(c)))         t = 'food';
+    else if (cats.some(c => /heritage|museum|relig/i.test(c))) t = 'heritage';
+    else if (cats.some(c => /nature|park/i.test(c)))          t = 'nature';
+    else if (cats.some(c => /shop/i.test(c)))                  t = 'shopping';
+    else if (cats.some(c => /lake|water/i.test(c)))            t = 'lake';
+    showOverlay(t);
+  });
+});
+
+/* ══════════════════ CHATBOT ══════════════════ */
+let chatIsOpen = false;
+function togChat() {
+  chatIsOpen = !chatIsOpen;
+  document.getElementById('chatBox').classList.toggle('open', chatIsOpen);
+  document.getElementById('chatFabIco').textContent = chatIsOpen ? '✕' : '💬';
+  if (chatIsOpen) setTimeout(() => document.getElementById('chatInput').focus(), 350);
+}
+function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  appendUserMsg(msg);
+  inp.value = '';
+  doAsk(msg);
+}
+function qAsk(msg) {
+  if (!chatIsOpen) togChat();
+  setTimeout(() => appendUserMsg(msg), chatIsOpen ? 0 : 400);
+  setTimeout(() => doAsk(msg), chatIsOpen ? 0 : 410);
+}
+function appendUserMsg(txt) {
+  const box = document.getElementById('chatMsgs');
+  const d = document.createElement('div');
+  d.className = 'msg-user'; d.textContent = txt;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function doAsk(msg) {
+  showTyping();
+  fetch('/api/chatbot', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({message: msg})
+  })
+  .then(r => r.json())
+  .then(data => {
+    removeTyping();
+    renderBotReply(data);
+    if (window.voiceActive && data.reply)
+      speakText(data.reply.replace(/\*\*/g,'').replace(/<[^>]*>/g,'').substring(0,200));
+  })
+  .catch(() => { removeTyping(); appendBotMsg('Connection error — please try again.'); });
+}
+function renderBotReply(data) {
+  const box  = document.getElementById('chatMsgs');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-bot-row';
+  const rawText = (data.reply || '').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  const lines   = rawText.split(/\n|<br>/g).filter(l => l.trim());
+  let titleHTML = '', bodyLines = lines;
+  if (lines[0] && (lines[0].match(/^[🏛🕌🏰🍛🌿💧🛍🎢🏺📍✅⭐🙏]/u) || lines[0].includes('<strong>'))) {
+    titleHTML = `<div class="msg-bot-title">${lines[0]}</div>`;
+    bodyLines = lines.slice(1);
+  }
+  const infoLines = bodyLines.filter(l => l.includes(':') && l.length < 120);
+  const textLines = bodyLines.filter(l => !(l.includes(':') && l.length < 120));
+  let innerHTML = titleHTML;
+  if (infoLines.length) {
+    innerHTML += '<div class="info-grid">';
+    infoLines.forEach(l => {
+      const [key, ...rest] = l.replace(/^[•\-]\s*/,'').split(':');
+      if (rest.length) {
+        innerHTML += `<div class="info-line"><span class="info-key">${key.trim()}</span><span class="info-val">${rest.join(':').trim()}</span></div>`;
+      } else {
+        innerHTML += `<div class="info-line"><span class="info-val">${l}</span></div>`;
+      }
+    });
+    innerHTML += '</div>';
+  }
+  if (textLines.length) innerHTML += `<p style="margin-top:${infoLines.length?'8px':'0'};font-size:.84rem;line-height:1.65;color:var(--text2)">${textLines.join('<br>')}</p>`;
+  if (data.places && data.places.length) {
+    data.places.forEach(p => {
+      const fee = p.entry_fee_indian === 0 ? 'Free' : `₹${Math.round(p.entry_fee_indian)}`;
+      innerHTML += `<div class="chat-card">
+        <div class="chat-card-name">📍 ${p.name}</div>
+        <div class="info-line"><span class="info-key">Area</span><span class="info-val">${p.area_name||''}</span></div>
+        <div class="info-line"><span class="info-key">Entry</span><span class="info-val">${fee}</span></div>
+        ${p.timings ? `<div class="info-line"><span class="info-key">Hours</span><span class="info-val">${p.timings}</span></div>` : ''}
+        <div class="chat-card-tags" style="margin-top:6px">
+          <span class="tag tag-amber">⭐ ${p.rating||''}</span>
+          <span class="tag tag-blue">⏱ ${p.time_required||1}h</span>
+          ${p.entry_fee_indian===0 ? '<span class="tag tag-green">Free</span>' : ''}
+        </div>
+      </div>`;
+    });
+  }
+  wrap.innerHTML = `<div class="msg-bot-av">🤖</div><div class="msg-bot">${innerHTML}</div>`;
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+}
+function appendBotMsg(txt) {
+  const box  = document.getElementById('chatMsgs');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-bot-row';
+  wrap.innerHTML = `<div class="msg-bot-av">🤖</div><div class="msg-bot">${txt}</div>`;
+  box.appendChild(wrap); box.scrollTop = box.scrollHeight;
+}
+function showTyping() {
+  const box = document.getElementById('chatMsgs');
+  const d = document.createElement('div');
+  d.className = 'msg-bot-row'; d.id = 'typingRow';
+  d.innerHTML = `<div class="msg-bot-av">🤖</div><div class="msg-typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function removeTyping() { const t=document.getElementById('typingRow'); if(t) t.remove(); }
+
+/* ══════════════════ VOICE ══════════════════ */
+let vOpen=false, vRecog=null;
+window.voiceActive = false;
+
+function togVoice() { vOpen=!vOpen; document.getElementById('voicePanel').classList.toggle('open',vOpen); }
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { document.getElementById('vStatus').textContent='Use Chrome for voice support.'; return; }
+  window.voiceActive = true;
+  vRecog = new SR(); vRecog.lang='en-IN'; vRecog.continuous=false; vRecog.interimResults=true;
+  vRecog.onstart = () => {
+    document.getElementById('vStatus').innerHTML = '<div class="wvs"><div class="wv"></div><div class="wv"></div><div class="wv"></div><div class="wv"></div><div class="wv"></div></div><br><em>Listening…</em>';
+    document.getElementById('voiceFab').classList.add('listening');
+    document.getElementById('vStart').style.display='none';
+    document.getElementById('vStop').style.display='flex';
+  };
+  vRecog.onresult = e => {
+    const t = Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('vStatus').innerHTML = `<strong>You said:</strong><br>"${t}"`;
+    if (e.results[0].isFinal) handleVoiceCmd(t.toLowerCase().trim());
+  };
+  vRecog.onerror = (event) => {
+    let msg = 'Could not hear. Try again.';
+    if (event.error === 'not-allowed') {
+      msg = '<b>🔒 Microphone Access Denied</b><br><b>Fix:</b><br><b>Chrome/Edge:</b> 1️⃣ Click lock icon next to URL 2️⃣ Select Allow for Microphone 3️⃣ Refresh page<br><b>Firefox:</b> 1️⃣ Click shield icon 2️⃣ Allow microphone<br><b>Safari:</b> Settings → Privacy → Microphone → Allow';
+    } else if (event.error === 'no-speech') {
+      msg = '🤐 No speech detected. Please speak clearly and try again.';
+    } else if (event.error === 'network') {
+      msg = '📡 Network error. Check your internet connection.';
+    }
+    document.getElementById('vStatus').innerHTML = msg;
+    stopVoice();
+  }
+  vRecog.onend = stopVoice;
+  vRecog.start();
+}
+function stopVoice() {
+  if (vRecog) vRecog.stop();
+  document.getElementById('voiceFab').classList.remove('listening');
+  document.getElementById('vStart').style.display='flex';
+  document.getElementById('vStop').style.display='none';
+}
+function handleVoiceCmd(cmd) {
+  if      (cmd.includes('home'))                      { speakAndGo('Taking you home!', '/'); }
+  else if (cmd.includes('plan') || cmd.includes('trip')) { speakAndGo('Opening trip planner!', '/tour'); }
+  else if (cmd.includes('locality') || cmd.includes('area')) { speakAndGo('Opening locality finder!', '/locality'); }
+  else {
+    speakText('Let me find that for you');
+    document.getElementById('vStatus').innerHTML = `🔍 Searching: <em>"${cmd}"</em>`;
+    if (!chatIsOpen) togChat();
+    setTimeout(() => qAsk(cmd), 450);
+  }
+}
+function speakAndGo(msg, url) {
+  document.getElementById('vStatus').innerHTML = `✅ <strong>${msg}</strong>`;
+  speakText(msg);
+  setTimeout(() => location.href = url, 1000);
+}
+function speakText(txt) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt.replace(/<[^>]*>/g,'').substring(0,230));
+  u.lang='en-IN'; u.rate=0.93; u.pitch=1.05;
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(x=>x.lang==='en-IN') || voices.find(x=>x.lang.startsWith('en'));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+/* ══════════════════ SPLASH SCREEN ══════════════════ */
+(function(){
+  const splash = document.getElementById('splash');
+  if(!splash) return;
+  if(!['/','','/home'].includes(location.pathname)){ splash.remove(); return; }
+  const texts = ['Initialising system…','Loading place database…','Mapping Hyderabad areas…','Building itinerary engine…','Almost ready…','Welcome to BharatNavX!'];
+  let ti=0;
+  const tEl=document.getElementById('splashProgText');
+  const pEl=document.getElementById('splashProgPct');
+  setInterval(()=>{ if(ti<texts.length) tEl.textContent=texts[ti++]; },1100);
+  let pct=0;
+  setInterval(()=>{ if(pct<100){ pct++; pEl.textContent=pct+'%'; } },65);
+
+  // Voice welcome
+  setTimeout(() => {
+    if (window.speechSynthesis) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Namaste! Welcome to BharatNavX — your smart guide to the City of Pearls, Hyderabad! Explore over 100 amazing places, plan your perfect trip, and discover the best food, heritage and culture this incredible city has to offer!');
+      u.lang='en-IN'; u.rate=0.92; u.pitch=1.1;
+      const voices = speechSynthesis.getVoices();
+      const v = voices.find(x=>x.lang==='en-IN') || voices.find(x=>x.lang.startsWith('en'));
+      if(v) u.voice=v;
+      speechSynthesis.speak(u);
+    }
+  }, 800);
+
+  setTimeout(closeSplash, 9000);
+  function closeSplash(){
+    speechSynthesis.cancel();
+    splash.style.animation='splashOut .8s ease forwards';
+    setTimeout(()=>splash.remove(),800);
+  }
+  window.closeSplash=closeSplash;
+})();
+
+// Stop voice when leaving the page
+window.addEventListener('beforeunload', () => { speechSynthesis.cancel(); });
+document.addEventListener('click', () => { speechSynthesis.cancel(); });
+window.addEventListener('blur', () => { speechSynthesis.cancel(); });
+
+window.speakPlace = (name, desc) => speakText(`${name}. ${(desc||'').substring(0,100)}`);
+
+/* ══════ FEEDBACK ══════ */
+let fbRating = 0, fbTag = '';
+function openFeedback() { document.getElementById('fbModal').style.display='flex'; }
+function closeFeedback() { document.getElementById('fbModal').style.display='none'; }
+function rateStar(n) {
+  fbRating = n;
+  document.querySelectorAll('.fb-star').forEach((s,i) => {
+    s.style.opacity = i < n ? '1' : '.3';
+    s.style.transform = i < n ? 'scale(1.15)' : 'scale(1)';
+  });
+}
+function pickTag(el) {
+  document.querySelectorAll('.fb-tag').forEach(t => {
+    t.style.background='var(--bg)'; t.style.color='var(--text2)'; t.style.borderColor='var(--border2)';
+  });
+  el.style.background='var(--blue)'; el.style.color='#fff'; el.style.borderColor='var(--blue)';
+  fbTag = el.textContent.trim();
+}
+function submitFeedback() {
+  const msg = document.getElementById('fbMsg').value.trim();
+  if (!msg) { alert('Please write a message!'); return; }
+  document.getElementById('fbModal').style.display='none';
+  document.getElementById('fbMsg').value='';
+  fbRating=0; fbTag='';
+  alert('✅ Thank you for your feedback!');
+}
+
+/* ══════════════════ REALISTIC PLANE ══════════════════ */
+(function() {
+  const plane = document.getElementById('realPlane');
+  const W = () => window.innerWidth;
+  const H = () => window.innerHeight;
+  let x=-150, baseY=60, t=0, trails=[], running=false, trailTimer=null;
+
+  function spawnTrail(px, py, angle) {
+    const dot = document.createElement('div');
+    dot.className = 'plane-trail-dot';
+    dot.style.left = px+'px'; dot.style.top=py+'px';
+    dot.style.transform=`rotate(${angle}deg)`;
+    dot.style.width=(Math.random()*8+4)+'px';
+    document.body.appendChild(dot); trails.push(dot);
+    setTimeout(()=>{ dot.style.opacity='0'; },300);
+    setTimeout(()=>{ dot.remove(); trails=trails.filter(d=>d!==dot); },700);
+  }
+
+  function fly() {
+    if(running) return;
+    running=true; x=-150;
+    baseY=60+Math.random()*(H()-180); t=0;
+    trailTimer=setInterval(()=>{
+      const y=baseY+Math.sin(t*0.018)*35+Math.sin(t*0.007)*20;
+      spawnTrail(x-30,y+30,-5);
+    },40);
+    function frame() {
+      if(!running) return;
+      t+=2.2; x=-150+(t/600)*(W()+300);
+      const y=baseY+Math.sin(t*0.018)*35+Math.sin(t*0.007)*20+Math.sin(t*0.04)*8;
+      const dy=Math.cos(t*0.018)*35*0.018+Math.cos(t*0.007)*20*0.007;
+      const bank=Math.max(-12,Math.min(12,-dy*120));
+      plane.style.left=x+'px'; plane.style.top=y+'px';
+      plane.style.transform=`rotate(${bank}deg) scaleX(1)`;
+      if(x>W()+200){
+        running=false; clearInterval(trailTimer);
+        plane.style.left='-150px';
+        setTimeout(fly,8000+Math.random()*6000);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  /* DISABLED: Flight animation removed */
+  // setTimeout(fly,1500);
+})();
+
+</script>
+</body>
+</html>

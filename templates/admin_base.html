@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BharatNavX Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+    <style>
+        body { background: #0a0f1a; color: white; font-family: 'Inter', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        .admin-nav { 
+            background: linear-gradient(135deg, rgba(13,59,110,.9), rgba(11,14,20,.95));
+            border-bottom: 2px solid #00d4ff; 
+            padding: 16px 24px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 4px 16px rgba(0,212,255,.1);
+        }
+        .admin-nav-left { display: flex; align-items: center; gap: 24px; }
+        .admin-nav-brand { 
+            font-weight: 800; 
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #00d4ff, #00a8cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .admin-nav-links { display: flex; gap: 20px; }
+        .admin-nav-link { 
+            color: #00d4ff; 
+            text-decoration: none; 
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        .admin-nav-link:hover { 
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.1);
+        }
+        .admin-nav-link.active {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .admin-nav-right { display: flex; align-items: center; gap: 20px; }
+        .admin-user-info { 
+            color: #10b981; 
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .admin-logout { 
+            color: #ef4444; 
+            text-decoration: none; 
+            font-weight: 600;
+            transition: all 0.3s ease;
+            padding: 6px 14px;
+            border-radius: 6px;
+        }
+        .admin-logout:hover { 
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .admin-content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <nav class="admin-nav">
+        <div class="admin-nav-left">
+            <div class="admin-nav-brand">🚀 BHARATNAVX ADMIN</div>
+            <div class="admin-nav-links">
+                <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link {%if request.path == url_for('admin_dashboard') %}active{% endif %}">📊 Dashboard</a>
+                <a href="{{ url_for('home') }}" class="admin-nav-link">🏠 Home</a>
+            </div>
+        </div>
+        <div class="admin-nav-right">
+            <span class="admin-user-info">✅ Admin: {{ session.get('full_name', session.get('username', 'Admin')) }}</span>
+            <a href="{{ url_for('auth.logout') }}" class="admin-logout">Logout</a>
+        </div>
+    </nav>
+    <div class="admin-content">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

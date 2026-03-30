@@ -1,0 +1,32 @@
+# BharatNavX - Smart Tourism Platform
+# robots.txt for search engine crawlers
+
+User-agent: *
+Allow: /
+Allow: /home
+Allow: /tour
+Allow: /locality
+Allow: /search
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /api/private
+Disallow: /*.json$
+Disallow: /*?*sort=
+Disallow: /static/uploads/
+
+# Specific Rules for Popular Crawlers
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Slurp
+Allow: /
+Crawl-delay: 1
+
+# Sitemap Location
+Sitemap: https://bharatnavx.in/sitemap.xml
+Sitemap: https://bharatnavx.in/sitemap-places.xml

@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block title %}BharatNavX — City of Pearls{% endblock %}
+{% block css %}
+<style>
+/* ════ REALISTIC PLANE - DISABLED ════ */
+#realPlane {
+  position: fixed;
+  top: 0; left: -150px;
+  z-index: 9000;
+  pointer-events: none;
+  font-size: 4.5rem;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,.35));
+  transition: none;
+  will-change: transform;
+  display: none !important; /* HIDDEN */
+}
+.plane-trail-dot {
+  position: fixed;
+  width: 6px; height: 3px;
+  background: rgba(255,255,255,.55);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 8999;
+  transition: opacity .4s;
+}
+/* ═══ HERO ═══ */
+.hero {
+  background: linear-gradient(135deg, var(--blue3) 0%, var(--blue) 50%, #1565C0 100%);
+  padding: 72px 0 0; position: relative; overflow: hidden;
+}
+.hero::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(245,158,11,.12) 0%, transparent 60%),
+    radial-gradient(circle at 80% 30%, rgba(255,255,255,.06) 0%, transparent 50%);
+}
+/* subtle grid */
+.hero::after {
+  content:''; position:absolute; inset:0; opacity:.04;
+  background-image:
+    linear-gradient(rgba(255,255,255,1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.hero-inner { position:relative; z-index:2; padding:0 32px; max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+.hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(245,158,11,.2); border:1px solid rgba(245,158,11,.4); padding:5px 14px; border-radius:20px; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--amber); margin-bottom:20px; animation:fadeUp .6s var(--ease) both; }
+.hero-h1 { font-family:'Poppins',sans-serif; font-size:3.2rem; font-weight:900; color:#fff; line-height:1.1; margin-bottom:16px; animation:fadeUp .6s var(--ease) .1s both; }
+.hero-h1 .accent { color:var(--amber); }
+.hero-p  { font-size:1.05rem; color:rgba(255,255,255,.78); line-height:1.75; margin-bottom:32px; animation:fadeUp .6s var(--ease) .18s both; font-style:italic; }
+.hero-btns { display:flex; gap:12px; flex-wrap:wrap; animation:fadeUp .6s var(--ease) .26s both; }
+
+/* hero search box */
+.hero-search {
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(12px); border-radius:var(--r2);
+  padding:24px; animation:fadeUp .6s var(--ease) .34s both;
+}
+.hs-title { font-size:.72rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:14px; }
+.hs-row   { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.hs-field { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:8px; padding:12px 14px; }
+.hs-field label { display:block; font-size:.62rem; font-weight:700; color:rgba(255,255,255,.55); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }
+.hs-field select, .hs-field input { width:100%; background:transparent; border:none; outline:none; font-family:'Inter',sans-serif; font-size:.88rem; color:#fff; cursor:pointer; }
+.hs-field select option { background:var(--blue3); color:#fff; }
+.hs-field input::placeholder { color:rgba(255,255,255,.45); }
+.hs-btn { width:100%; padding:13px; background:var(--orange); color:#fff; font-family:'Inter',sans-serif; font-size:.92rem; font-weight:700; border:none; border-radius:8px; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:8px; }
+.hs-btn:hover { background:var(--orange2); transform:translateY(-1px); box-shadow:0 6px 20px rgba(244,81,30,.4); }
+
+/* Charminar silhouette */
+.hero-illustration { position:relative; height:320px; display:flex; align-items:flex-end; justify-content:center; animation:fadeIn .8s var(--ease) .4s both; }
+.charminar-svg { width:220px; opacity:.18; filter:drop-shadow(0 0 30px rgba(245,158,11,.3)); animation:chFloat 6s ease-in-out infinite; }
+@keyframes chFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+
+/* hero footer strip */
+.hero-strip { background:rgba(255,255,255,.06); border-top:1px solid rgba(255,255,255,.1); margin-top:48px; }
+.hero-strip-inner { max-width:1200px; margin:0 auto; padding:0 32px; display:flex; }
+.hs-stat { flex:1; padding:18px 20px; text-align:center; border-right:1px solid rgba(255,255,255,.08); }
+.hs-stat:last-child { border-right:none; }
+.hs-stat-n { font-family:'Poppins',sans-serif; font-size:1.7rem; font-weight:900; color:var(--amber); display:block; line-height:1; margin-bottom:3px; }
+.hs-stat-l { font-size:.62rem; font-weight:600; color:rgba(255,255,255,.45); letter-spacing:.1em; text-transform:uppercase; }
+
+/* ═══ SEARCH TABS (MagicBricks style) ═══ */
+.search-tabs { background:var(--white); border-bottom:1px solid var(--border); position:sticky; top:62px; z-index:800; }
+.search-tabs-inner { max-width:1200px; margin:0 auto; padding:0 32px; display:flex; gap:0; }
+.stab { padding:14px 22px; font-size:.84rem; font-weight:600; color:var(--text3); cursor:pointer; border-bottom:3px solid transparent; transition:all .2s; white-space:nowrap; }
+.stab:hover { color:var(--blue); }
+.stab.on { color:var(--blue); border-bottom-color:var(--blue); background:var(--blue-pale); }
+
+/* ═══ CATEGORY GRID (MagicBricks property type style) ═══ */
+.cat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:36px; }
+.cat-card {
+  background:var(--white); border:1.5px solid var(--border);
+  border-radius:var(--r2); padding:24px 16px 20px; text-align:center;
+  cursor:pointer; transition:all .22s var(--ease); text-decoration:none; display:block;
+}
+.cat-card:hover { border-color:var(--blue); transform:translateY(-4px); box-shadow:0 8px 24px rgba(27,79,138,.15); }
+.cat-card.featured { border-color:var(--orange); background:linear-gradient(135deg,#FFF8F5,var(--white)); }
+.cat-card.featured:hover { box-shadow:0 8px 24px rgba(244,81,30,.2); }
+.cat-ico { font-size:2.2rem; display:block; margin-bottom:12px; transition:transform .22s var(--spring); }
+.cat-card:hover .cat-ico { transform:scale(1.18) rotate(-5deg); }
+.cat-name { font-size:.88rem; font-weight:700; color:var(--text); margin-bottom:3px; }
+.cat-count{ font-size:.72rem; color:var(--text3); }
+.cat-badge{ display:inline-block; margin-top:6px; padding:2px 8px; background:var(--orange-pale); color:var(--orange2); font-size:.62rem; font-weight:700; border-radius:20px; }
+
+/* ═══ PLACES GRID (MagicBricks listing style) ═══ */
+.places-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:36px; }
+.place-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r2); overflow:hidden; transition:all .22s var(--ease); cursor:default; }
+.place-card:hover { box-shadow:var(--s3); transform:translateY(-4px); }
+.place-card-top { padding:16px 18px 0; }
+.pc-cat-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.pc-cat-label { font-size:.62rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); }
+.pc-rating { display:flex; align-items:center; gap:4px; background:var(--amber); color:#fff; font-size:.72rem; font-weight:800; padding:3px 8px; border-radius:20px; }
+.pc-name  { font-family:'Poppins',sans-serif; font-size:1rem; font-weight:700; color:var(--text); margin-bottom:6px; line-height:1.3; }
+.pc-area  { font-size:.78rem; color:var(--text3); margin-bottom:10px; display:flex; align-items:center; gap:4px; }
+.pc-desc  { font-size:.82rem; color:var(--text3); line-height:1.6; font-style:italic; }
+.place-card-divider { height:1px; background:var(--border); margin:12px 18px; }
+.place-card-bottom  { padding:0 18px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.pc-tags { display:flex; gap:5px; flex-wrap:wrap; }
+
+/* ═══ HOW IT WORKS ═══ */
+.how-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:40px; }
+.how-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r2); padding:28px 24px; position:relative; }
+.how-num  { width:40px; height:40px; background:var(--blue); color:#fff; border-radius:12px; display:flex; align-items:center; justify-content:center; font-family:'Poppins',sans-serif; font-size:1rem; font-weight:900; margin-bottom:16px; }
+.how-title{ font-weight:700; font-size:1rem; color:var(--text); margin-bottom:6px; }
+.how-desc { font-size:.86rem; color:var(--text3); line-height:1.65; }
+.how-arrow{ position:absolute; right:-32px; top:50%; transform:translateY(-50%); font-size:1.2rem; color:var(--border2); z-index:1; }
+
+/* ═══ CTA BANNER ═══ */
+.cta-section { background:linear-gradient(135deg, var(--blue3), var(--blue2)); border-radius:var(--r2); padding:56px 48px; display:grid; grid-template-columns:1fr auto; align-items:center; gap:32px; position:relative; overflow:hidden; }
+.cta-section::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 80% 50%, rgba(245,158,11,.1) 0%, transparent 60%); }
+.cta-h { font-family:'Poppins',sans-serif; font-size:2rem; font-weight:900; color:#fff; margin-bottom:8px; position:relative; }
+.cta-p { font-size:.95rem; color:rgba(255,255,255,.7); font-style:italic; position:relative; }
+.cta-btns { display:flex; flex-direction:column; gap:10px; flex-shrink:0; position:relative; }
+
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:28px;padding:0 16px}
+  .hero-h1{font-size:2.2rem}
+  .hero-illustration{display:none}
+  .hs-row{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .places-grid{grid-template-columns:1fr}
+  .how-grid{grid-template-columns:1fr}
+  .how-arrow{display:none}
+  .cta-section{grid-template-columns:1fr;text-align:center;padding:36px 24px}
+  .cta-btns{flex-direction:row;justify-content:center}
+  .search-tabs-inner{overflow-x:auto}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">✦ Official Hyderabad Tourism Guide</div>
+      <h1 class="hero-h1">
+        Explore the<br>
+        <span class="accent">City of Pearls</span>
+      </h1>
+      <p class="hero-p">Personalised day-by-day itineraries from 100+ real Hyderabad places — monuments, food, lakes, parks and bazaars.</p>
+      <div class="hero-btns">
+        <a href="{{ url_for('tour_input') }}" class="btn btn-orange btn-lg">✈️ Plan My Trip</a>
+        <a href="{{ url_for('locality') }}"   class="btn btn-white btn-lg">📍 Browse Areas</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="hero-search">
+        <div class="hs-title">🗺️ Quick Trip Builder</div>
+        <form action="{{ url_for('generate_plan_page') }}" method="POST">
+          <div class="hs-row">
+            <div class="hs-field">
+              <label>Duration</label>
+              <select name="days">
+                <option value="1">1 Day</option>
+                <option value="2" selected>2 Days</option>
+                <option value="3">3 Days</option>
+                <option value="4">4 Days</option>
+                <option value="5">5 Days</option>
+              </select>
+            </div>
+            <div class="hs-field">
+              <label>Interests</label>
+              <input name="q_hint" placeholder="Heritage, Food, Nature…">
+            </div>
+          </div>
+          <button type="submit" class="hs-btn">
+            🗺️ Generate My Itinerary
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-strip">
+    <div class="hero-strip-inner">
+      <div class="hs-stat anim-up d1"><span class="hs-stat-n">100+</span><span class="hs-stat-l">Verified Places</span></div>
+      <div class="hs-stat anim-up d2"><span class="hs-stat-n">15</span><span class="hs-stat-l">City Areas</span></div>
+      <div class="hs-stat anim-up d3"><span class="hs-stat-n">8</span><span class="hs-stat-l">Categories</span></div>
+      <div class="hs-stat anim-up d4"><span class="hs-stat-n">4.6★</span><span class="hs-stat-l">Avg Rating</span></div>
+      <div class="hs-stat anim-up d5"><span class="hs-stat-n">Free</span><span class="hs-stat-l">To Use</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TAB BAR (MagicBricks style) ═══ -->
+<div class="search-tabs">
+  <div class="search-tabs-inner">
+    <div class="stab on" onclick="setTab(this,'all')">All Places</div>
+    <div class="stab" onclick="setTab(this,'heritage')">🏛 Heritage</div>
+    <div class="stab" onclick="setTab(this,'food')">🍛 Food & Dining</div>
+    <div class="stab" onclick="setTab(this,'nature')">🌿 Nature</div>
+    <div class="stab" onclick="setTab(this,'lakes')">💧 Lakes</div>
+    <div class="stab" onclick="setTab(this,'museum')">🏺 Museums</div>
+    <div class="stab" onclick="setTab(this,'shopping')">🛍 Shopping</div>
+  </div>
+</div>
+
+<!-- ═══ CATEGORIES ═══ -->
+<section class="section-sm">
+  <div class="wrap">
+    <div class="sr"><span class="eyebrow">✦ Browse by Interest</span>
+    <h2 class="sec-title">What are you looking for?</h2>
+    <p class="sec-sub">Pick a category and we'll build you the perfect Hyderabad itinerary.</p></div>
+    <div class="cat-grid">
+      <a href="{{ url_for('tour_input') }}" class="cat-card featured sr d1">
+        <span class="cat-ico">🏛️</span><div class="cat-name">Heritage</div>
+        <div class="cat-count">Charminar · Golconda · Palaces</div>
+        <span class="cat-badge">Must Visit</span>
+      </a>
+      <a href="{{ url_for('tour_input') }}" class="cat-card sr d2">
+        <span class="cat-ico">🕌</span><div class="cat-name">Religious</div>
+        <div class="cat-count">Mosques · Temples · Shrines</div>
+      </a>
+      <a href="{{ url_for('tour_input') }}" class="cat-card sr d3">
+        <span class="cat-ico">🏺</span><div class="cat-name">Museums</div>
+        <div class="cat-count">Salar Jung · State · Birla</div>
+      </a>
+      <a href="{{ url_for('tour_input') }}" class="cat-card sr d4">
+        <span class="cat-ico">🍛</span><div class="cat-name">Food & Dining</div>
+        <div class="cat-count">Biryani · Haleem · Irani Chai</div>
+        <span class="cat-badge">Foodie Pick</span>
+      </a>
+      <a href="{{ url_for('tour_input') }}" class="cat-card sr d1">
+        <span class="cat-ico">🌿</span><div class="cat-name">Nature & Parks</div>
+        <div class="cat-count">KBR · Zoo · Mrugavani</div>
+      </a>
+      <a href="{{ url_for('tour_input') }}" class="cat-card sr d2">
+        <span class="cat-ico">💧</span><div class="cat-name">Lakes</div>
+        <div class="cat-count">Hussain Sagar · Necklace Rd</div>
+      </a>
+      <a href="{{ url_for('tour_input') }}" class="cat-card sr d3">
+        <span class="cat-ico">🛍️</span><div class="cat-name">Shopping</div>
+        <div class="cat-count">Laad Bazaar · Pearl Market</div>
+      </a>
+      <a href="{{ url_for('tour_input') }}" class="cat-card sr d4">
+        <span class="cat-ico">🎢</span><div class="cat-name">Entertainment</div>
+        <div class="cat-count">Ramoji · Wonderla · Shows</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURED PLACES ═══ -->
+<section class="section" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sr" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:0">
+      <div><span class="eyebrow">✦ Top Rated</span>
+      <h2 class="sec-title">Featured Places</h2></div>
+      <a href="{{ url_for('locality') }}" class="btn btn-outline">See All 100+ Places →</a>
+    </div>
+    <div class="places-grid" id="placesGrid">
+      {% for p in featured_places %}
+      <div class="place-card sr" style="animation-delay:{{ loop.index0 * 0.08 }}s"
+           onmouseenter="speakPlace('{{ p.name|replace("'","") }}','{{ p.description[:80]|replace("'","") }}')">
+        <div class="place-card-top">
+          <div class="pc-cat-row">
+            <span class="pc-cat-label">{{ p.category }}</span>
+            <span class="pc-rating">⭐ {{ p.rating }}</span>
+          </div>
+          <div class="pc-name">{{ p.name }}</div>
+          <div class="pc-area">📍 {{ p.area_name }}</div>
+          <div class="pc-desc">{{ p.description[:130] }}…</div>
+        </div>
+        <div class="place-card-divider"></div>
+        <div class="place-card-bottom">
+          <div class="pc-tags">
+            <span class="tag tag-blue">⏱ {{ p.time_required }}h</span>
+            {% if p.entry_fee_indian == 0 %}
+              <span class="tag tag-green">✓ Free Entry</span>
+            {% else %}
+              <span class="tag tag-gray">₹{{ p.entry_fee_indian|int }}</span>
+            {% endif %}
+            {% if p.is_must_see %}<span class="tag tag-orange">★ Must See</span>{% endif %}
+          </div>
+          <a href="{{ url_for('tour_input') }}" class="btn btn-xs btn-blue">Plan Visit</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sr" style="text-align:center;margin-bottom:0">
+      <span class="eyebrow">✦ How It Works</span>
+      <h2 class="sec-title">Plan your trip in 3 steps</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-card sr d1">
+        <div class="how-num">1</div>
+        <div class="how-title">Choose your days</div>
+        <div class="how-desc">Tell us how many days you are visiting — from 1 day to a full 7-day tour.</div>
+        <span class="how-arrow">→</span>
+      </div>
+      <div class="how-card sr d2">
+        <div class="how-num">2</div>
+        <div class="how-title">Select your interests</div>
+        <div class="how-desc">Pick heritage, food, nature, museums or anything else — or get a balanced mix.</div>
+        <span class="how-arrow">→</span>
+      </div>
+      <div class="how-card sr d3">
+        <div class="how-num">3</div>
+        <div class="how-title">Get your itinerary</div>
+        <div class="how-desc">Instant day-by-day plan with real timings, entry fees, Maps links and insider tips.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="section-sm">
+  <div class="wrap">
+    <div class="cta-section sr">
+      <div>
+        <h2 class="cta-h">Ready to explore Hyderabad?</h2>
+        <p class="cta-p">Your personalised itinerary is ready in seconds — completely free.</p>
+      </div>
+      <div class="cta-btns">
+        <a href="{{ url_for('tour_input') }}" class="btn btn-orange btn-lg">✈️ Start Planning</a>
+        <a href="{{ url_for('locality') }}"   class="btn btn-white">📍 Browse Areas</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block js %}
+<script>
+function setTab(el, type) {
+  document.querySelectorAll('.stab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  // Could filter places grid here in future
+}
+</script>
+{% endblock %}

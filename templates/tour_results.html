@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+{% block title %}Your {{ num_days }}-Day Hyderabad Itinerary{% endblock %}
+{% block css %}
+<style>
+.res-pg { background: var(--bg); }
+
+/* ═══ BANNER ═══ */
+.res-banner {
+  background: linear-gradient(135deg, var(--blue3), var(--blue2));
+  border-bottom: 3px solid var(--amber);
+  padding: 32px 48px 0;
+}
+.rb-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px; margin-bottom: 28px; flex-wrap: wrap;
+}
+.rb-label {
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--amber); margin-bottom: 6px; display: block;
+}
+.rb-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 2rem; font-weight: 900;
+  color: #fff; margin-bottom: 6px; line-height: 1.15;
+}
+.rb-title .gold { color: var(--amber); font-style: italic; }
+.rb-sub {
+  font-size: .82rem; color: rgba(255,255,255,.6);
+  letter-spacing: .05em; margin-bottom: 14px;
+}
+.rb-actions { display: flex; gap: 8px; }
+.rb-action-btn {
+  padding: 7px 16px; font-size: .8rem; font-weight: 700;
+  border-radius: 7px; cursor: pointer; transition: all .2s;
+  font-family: 'Inter', sans-serif; border: none;
+  text-decoration: none; display: inline-flex; align-items: center;
+}
+.rb-action-btn.outline {
+  background: transparent; color: var(--amber);
+  border: 1px solid rgba(212,160,23,.5);
+}
+.rb-action-btn.outline:hover { background: rgba(255,255,255,.08); }
+.rb-action-btn.ghost { background: rgba(255,255,255,.1); color: #fff; }
+.rb-action-btn.ghost:hover { background: rgba(255,255,255,.18); }
+
+.rb-stats { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+.rbs {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(212,160,23,.3);
+  padding: 14px 18px; text-align: center; min-width: 68px;
+  border-radius: var(--r);
+}
+.rbs-n {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.6rem; font-weight: 900; color: var(--amber);
+  display: block; line-height: 1; margin-bottom: 3px;
+}
+.rbs-l {
+  font-size: .55rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,255,255,.45);
+}
+
+/* ═══ TABS ═══ */
+.day-tabs { display: flex; overflow-x: auto; }
+.day-tabs::-webkit-scrollbar { height: 0; }
+.dtab {
+  padding: 13px 24px; border: none; background: transparent;
+  font-family: 'Inter', sans-serif; font-size: .84rem; font-weight: 700;
+  color: rgba(255,255,255,.5); cursor: pointer;
+  border-bottom: 3px solid transparent; margin-bottom: -3px;
+  white-space: nowrap; transition: all .2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.dtab:hover { color: rgba(255,255,255,.82); background: rgba(255,255,255,.05); }
+.dtab.on { color: var(--amber); border-bottom-color: var(--amber); }
+.dtab-c {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  font-size: .64rem; display: flex; align-items: center;
+  justify-content: center; transition: all .2s;
+}
+.dtab.on .dtab-c { background: var(--amber); color: var(--blue3); font-weight: 800; }
+
+/* ═══ BODY ═══ */
+.res-body { display: grid; grid-template-columns: 1fr 250px; }
+.res-main { padding: 32px 44px 72px; }
+.res-side {
+  background: var(--white); border-left: 1px solid var(--border);
+  padding: 24px 18px; position: sticky; top: 62px;
+  height: calc(100vh - 62px); overflow-y: auto;
+}
+.res-side::-webkit-scrollbar { width: 3px; }
+
+/* ═══ DAY PANEL ═══ */
+.dpanel { display: none; }
+.dpanel.on { display: block; animation: fadeUp .4s var(--ease) both; }
+
+/* ═══ DAY HEADER ═══ */
+.dhead {
+  display: flex; align-items: center; gap: 18px;
+  background: var(--white); border: 1px solid var(--border);
+  border-left: 5px solid var(--blue);
+  padding: 20px 24px; margin-bottom: 22px;
+  box-shadow: var(--s1); border-radius: var(--r);
+}
+.dh-n {
+  font-family: 'Poppins', sans-serif;
+  font-size: 3rem; font-weight: 900;
+  color: var(--border2); line-height: 1; flex-shrink: 0;
+}
+.dh-theme {
+  font-size: .6rem; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 4px;
+}
+.dh-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--blue3); margin-bottom: 5px;
+}
+.dh-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: .75rem; color: var(--text3); }
+
+/* ═══ AREA GROUP ═══ */
+.agroup { margin-bottom: 28px; }
+.alabel {
+  font-size: .62rem; font-weight: 800;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.alabel::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--teal), transparent); opacity: .3;
+}
+
+/* ═══ PLACE CARD ═══ */
+.pcard {
+  background: var(--white); border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  margin-bottom: 12px;
+  display: grid; grid-template-columns: 1fr auto;
+  box-shadow: var(--s1); border-radius: var(--r);
+  transition: all .2s var(--ease);
+}
+.pcard:hover { box-shadow: var(--s2); transform: translateX(3px); }
+
+.c-heritage  { border-left-color: #7B3A10; }
+.c-religious { border-left-color: var(--teal); }
+.c-museum    { border-left-color: #5B2D8A; }
+.c-food      { border-left-color: var(--orange); }
+.c-nature    { border-left-color: var(--green); }
+.c-lakes     { border-left-color: #0A6060; }
+.c-shopping  { border-left-color: var(--amber); }
+.c-entertain { border-left-color: var(--blue2); }
+
+.pc-body { padding: 16px 20px 14px; }
+.pc-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px; margin-bottom: 8px;
+}
+.pc-name {
+  font-family: 'Poppins', sans-serif;
+  font-size: .98rem; font-weight: 700; color: var(--text); line-height: 1.3;
+}
+.pc-stars {
+  background: var(--amber); color: #fff;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: .76rem; font-weight: 800; flex-shrink: 0;
+}
+.pc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+.pc-desc {
+  font-size: .85rem; color: var(--text3);
+  line-height: 1.65; margin-bottom: 10px; font-style: italic;
+}
+.pc-hl { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pc-hl span {
+  font-size: .62rem; font-weight: 600; padding: 2px 8px;
+  background: var(--teal-pale); border: 1px solid #9AC8C8;
+  color: var(--teal); border-radius: 20px;
+}
+.pc-info {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 5px; padding-top: 10px; border-top: 1px solid var(--border);
+}
+.pci { font-size: .72rem; color: var(--text3); display: flex; align-items: flex-start; gap: 5px; line-height: 1.4; }
+.pc-tip {
+  margin-top: 9px; padding: 9px 12px;
+  background: #FFFBEB; border-left: 3px solid var(--amber);
+  font-size: .78rem; font-style: italic;
+  color: var(--text2); line-height: 1.5;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+
+.pc-seq {
+  padding: 12px 10px; background: var(--bg);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px; min-width: 44px;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+.seq-n {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.3rem; font-weight: 900; color: var(--border2); line-height: 1;
+}
+.map-a {
+  font-size: .58rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--teal); padding: 4px 6px; border: 1px solid #9AC8C8;
+  border-radius: 4px; text-align: center; transition: all .2s; text-decoration: none;
+}
+.map-a:hover { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+.dfooter {
+  background: var(--blue-pale); border: 1px solid #93C5FD;
+  padding: 12px 18px; display: flex; justify-content: space-between;
+  align-items: center; font-size: .78rem; color: var(--text2);
+  border-radius: var(--r); margin-top: 4px;
+}
+.dfooter strong { font-family: 'Poppins', sans-serif; font-size: .88rem; color: var(--blue); }
+
+/* ═══ ASIDE ═══ */
+.aside-h {
+  font-size: .65rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--blue); padding-bottom: 9px; border-bottom: 2px solid var(--border); margin-bottom: 13px;
+}
+.adl-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: color .2s;
+}
+.adl-item:last-child { border-bottom: none; }
+.adl-item:hover, .adl-item.on { color: var(--blue); }
+.adl-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--border);
+  font-size: .72rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text3); flex-shrink: 0; transition: all .2s;
+}
+.adl-item:hover .adl-num, .adl-item.on .adl-num { background: var(--blue); border-color: var(--blue); color: #fff; }
+.adl-theme { font-size: .76rem; font-weight: 600; color: var(--text2); }
+.adl-meta  { font-size: .65rem; color: var(--text4); }
+
+.lgrow { display: flex; align-items: center; gap: 7px; padding: 4px 0; font-size: .72rem; color: var(--text3); }
+.lgdot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+@media (max-width: 900px) {
+  .res-body { grid-template-columns: 1fr; }
+  .res-side { display: none; }
+  .res-main { padding: 20px 14px 48px; }
+  .res-banner { padding: 22px 16px 0; }
+  .pc-info { grid-template-columns: 1fr; }
+  .rb-top { flex-direction: column; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="res-pg" style="animation:fadeIn .45s ease both">
+
+<!-- BANNER -->
+<div class="res-banner">
+  <div class="rb-top">
+    <div>
+      <span class="rb-label">✦ Your Personalised Itinerary</span>
+      <h1 class="rb-title"><span class="gold">{{ num_days }}-Day</span> Hyderabad Journey</h1>
+      <p class="rb-sub">{{ total_places }} places · {{ free_places }} free entry · {{ total_hours|int }} hours of experiences</p>
+      <div class="rb-actions">
+        <button onclick="window.print()" class="rb-action-btn outline">🖨 Print</button>
+        <a href="{{ url_for('tour_input') }}" class="rb-action-btn ghost">← Modify</a>
+      </div>
+    </div>
+    <div class="rb-stats">
+      <div class="rbs"><span class="rbs-n">{{ num_days }}</span><span class="rbs-l">Days</span></div>
+      <div class="rbs"><span class="rbs-n">{{ total_places }}</span><span class="rbs-l">Places</span></div>
+      <div class="rbs"><span class="rbs-n">{{ free_places }}</span><span class="rbs-l">Free</span></div>
+      <div class="rbs"><span class="rbs-n">{{ total_hours|int }}h</span><span class="rbs-l">Total</span></div>
+    </div>
+  </div>
+
+  <div class="day-tabs">
+    {% for d in plan %}
+    <button class="dtab {% if loop.first %}on{% endif %}"
+      onclick="showDay({{ d.day }},this)" id="tab{{ d.day }}">
+      <span class="dtab-c">{{ d.day }}</span> Day {{ d.day }}
+    </button>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="res-body">
+  <main class="res-main">
+    {% for d in plan %}
+    <section class="dpanel {% if loop.first %}on{% endif %}" id="day{{ d.day }}">
+
+      <div class="dhead">
+        <div class="dh-n">{{ '%02d'%d.day }}</div>
+        <div>
+          <p class="dh-theme">{{ d.theme }}</p>
+          <h2 class="dh-title">Day {{ d.day }} — Hyderabad</h2>
+          <div class="dh-meta">
+            <span>📍 {{ d.place_count }} stops</span>
+            <span>⏱ {{ d.total_hours }} hours</span>
+            <span>🏙 {{ d.areas_covered|join(' · ') }}</span>
+          </div>
+        </div>
+      </div>
+
+      {% set ns = namespace(seq=0) %}
+      {% for area in d.areas_covered %}
+        {% set aps = d.places|selectattr('area_name','equalto',area)|list %}
+        {% if aps %}
+        <div class="agroup">
+          <p class="alabel">📍 {{ area }}</p>
+          {% for p in aps %}
+          {% set ns.seq = ns.seq + 1 %}
+          {% set cc = {'Heritage':'c-heritage','Religious':'c-religious','Museum':'c-museum',
+            'Food & Dining':'c-food','Nature & Parks':'c-nature',
+            'Lakes & Waterfront':'c-lakes','Shopping':'c-shopping',
+            'Entertainment':'c-entertain'}.get(p.category,'c-heritage') %}
+          <div class="pcard {{ cc }}">
+            <div class="pc-body">
+              <div class="pc-top">
+                <h3 class="pc-name">{{ p.name }}</h3>
+                <span class="pc-stars">⭐ {{ p.rating }}</span>
+              </div>
+              <div class="pc-chips">
+                <span class="tag tag-blue">{{ p.category }}</span>
+                <span class="tag tag-teal">⏱ {{ p.time_required }}h</span>
+                {% if p.entry_fee_indian == 0 %}
+                  <span class="tag tag-green">✓ Free</span>
+                {% else %}
+                  <span class="tag tag-amber">₹{{ p.entry_fee_indian|int }} / ₹{{ p.entry_fee_foreign|int }}</span>
+                {% endif %}
+                {% if p.is_must_see %}
+                  <span class="tag tag-orange">★ Must See</span>
+                {% endif %}
+              </div>
+              <p class="pc-desc">{{ p.description[:250] }}{% if p.description|length > 250 %}…{% endif %}</p>
+              {% if p.highlights %}
+              <div class="pc-hl">
+                {% for h in p.highlights.split(',')[:4] %}<span>{{ h.strip() }}</span>{% endfor %}
+              </div>
+              {% endif %}
+              <div class="pc-info">
+                {% if p.timings %}<div class="pci">🕐 {{ p.timings }}</div>{% endif %}
+                {% if p.address %}<div class="pci">📍 {{ p.address }}</div>{% endif %}
+                {% if p.nearest_metro %}<div class="pci">🚇 {{ p.nearest_metro }}</div>{% endif %}
+                {% if p.best_time %}<div class="pci">✨ {{ p.best_time }}</div>{% endif %}
+              </div>
+              {% if p.tips %}<div class="pc-tip">💡 {{ p.tips[:180] }}</div>{% endif %}
+            </div>
+            <div class="pc-seq">
+              <div class="seq-n">{{ ns.seq }}</div>
+              {% if p.google_maps_url %}
+              <a href="{{ p.google_maps_url }}" target="_blank" class="map-a">Maps</a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      <div class="dfooter">
+        <span>Day {{ d.day }} · {{ d.place_count }} places · {{ d.areas_covered|join(', ') }}</span>
+        <strong>{{ d.total_hours }} hours</strong>
+      </div>
+    </section>
+    {% endfor %}
+  </main>
+
+  <aside class="res-side">
+    <p class="aside-h">All Days</p>
+    <div style="margin-bottom:24px">
+      {% for d in plan %}
+      <div class="adl-item {% if loop.first %}on{% endif %}"
+        onclick="showDay({{ d.day }},null)" id="adl{{ d.day }}">
+        <div class="adl-num">{{ d.day }}</div>
+        <div>
+          <div class="adl-theme">{{ d.theme|replace('🏛️','')|replace('🍛','')|replace('🌿','')|replace('🎢','')|replace('🏺','')|replace('💧','')|replace('✨','')|replace('🏯','')|replace('🕌','')|trim }}</div>
+          <div class="adl-meta">{{ d.place_count }} places · {{ d.total_hours }}h</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="aside-h">Legend</p>
+    <div class="lgrow"><span class="lgdot" style="background:#7B3A10"></span>Heritage</div>
+    <div class="lgrow"><span class="lgdot" style="background:var(--teal)"></span>Religious / Nature</div>
+    <div class="lgrow"><span class="lgdot" style="background:#5B2D8A"></span>Museum</div>
+    <div class="lgrow"><span class="lgdot" style="background:var(--orange)"></span>Food & Dining</div>
+    <div class="lgrow"><span class="lgdot" style="background:#0A6060"></span>Lakes</div>
+    <div class="lgrow"><span class="lgdot" style="background:var(--amber)"></span>Shopping</div>
+    <div class="lgrow"><span class="lgdot" style="background:var(--blue2)"></span>Entertainment</div>
+
+    <div style="margin-top:24px">
+      <a href="{{ url_for('locality') }}" class="btn btn-outline"
+        style="width:100%;justify-content:center;font-size:.8rem">
+        📍 Find Locality →
+      </a>
+    </div>
+  </aside>
+</div>
+</div>
+
+<script>
+function showDay(n, btn) {
+  document.querySelectorAll('.dpanel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.adl-item').forEach(a => a.classList.remove('on'));
+  document.getElementById('day' + n).classList.add('on');
+  document.getElementById('tab' + n)?.classList.add('on');
+  document.getElementById('adl' + n)?.classList.add('on');
+  window.scrollTo({ top: 180, behavior: 'smooth' });
+}
+
+/* ══════ CELEBRATION CONFETTI ══════ */
+function launchCelebration() {
+  const colors = ['#1B4F8A','#F4511E','#F59E0B','#16A34A','#00897B','#ffffff','#E64A19'];
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden;';
+  document.body.appendChild(container);
+
+  for (let i = 0; i < 120; i++) {
+    const piece = document.createElement('div');
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const size  = Math.random() * 10 + 5;
+    const left  = Math.random() * 100;
+    const delay = Math.random() * 1.5;
+    const dur   = Math.random() * 2 + 2;
+    const shape = Math.random() > 0.5 ? '50%' : '2px';
+
+    piece.style.cssText = `
+      position:absolute;
+      top:-20px;
+      left:${left}%;
+      width:${size}px;
+      height:${size}px;
+      background:${color};
+      border-radius:${shape};
+      opacity:1;
+      animation: confettiFall ${dur}s ease-in ${delay}s forwards;
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    container.appendChild(piece);
+  }
+
+  // Burst from center
+  for (let i = 0; i < 40; i++) {
+    const burst = document.createElement('div');
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const angle = (i / 40) * 360;
+    const dist  = Math.random() * 300 + 100;
+    burst.style.cssText = `
+      position:absolute;
+      top:50%; left:50%;
+      width:8px; height:8px;
+      background:${color};
+      border-radius:50%;
+      animation: burstOut 1.2s ease-out ${Math.random()*0.3}s forwards;
+      --angle:${angle}deg;
+      --dist:${dist}px;
+    `;
+    container.appendChild(burst);
+  }
+
+  // Show toast message
+  const toast = document.createElement('div');
+  toast.innerHTML = '🎉 Your Hyderabad Itinerary is Ready!';
+  toast.style.cssText = `
+    position:fixed; top:80px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,var(--blue),var(--blue2));
+    color:#fff; padding:14px 28px; border-radius:40px;
+    font-family:'Poppins',sans-serif; font-size:1rem; font-weight:700;
+    box-shadow:0 8px 32px rgba(27,79,138,.4);
+    z-index:9999; white-space:nowrap;
+    animation: toastPop .5s cubic-bezier(.34,1.56,.64,1) both;
+    border:2px solid var(--amber);
+  `;
+  document.body.appendChild(toast);
+
+  // Remove everything after 4 seconds
+  setTimeout(() => {
+    container.style.transition = 'opacity .5s';
+    container.style.opacity = '0';
+    toast.style.transition = 'opacity .5s, transform .5s';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(-50%) translateY(-10px)';
+    setTimeout(() => { container.remove(); toast.remove(); }, 500);
+  }, 4000);
+}
+
+// Inject keyframes
+const celebStyle = document.createElement('style');
+celebStyle.textContent = `
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  @keyframes burstOut {
+    0%   { transform: translate(-50%,-50%) rotate(var(--angle)) translateX(0); opacity:1; }
+    100% { transform: translate(-50%,-50%) rotate(var(--angle)) translateX(var(--dist)); opacity:0; }
+  }
+  @keyframes toastPop {
+    from { opacity:0; transform:translateX(-50%) translateY(-20px) scale(.8); }
+    to   { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+  }
+`;
+document.head.appendChild(celebStyle);
+
+// Fire on page load
+window.addEventListener('load', () => {
+  setTimeout(launchCelebration, 500);
+});
+
+</script>
+{% endblock %}

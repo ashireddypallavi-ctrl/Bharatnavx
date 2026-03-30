@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+{% block title %}Plan Your Trip · BharatNavX{% endblock %}
+{% block css %}
+<style>
+/* ═══ PROGRESS BAR ═══ */
+.prog {
+  background: var(--blue3);
+  border-bottom: 3px solid var(--amber);
+  padding: 0 48px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.prog-steps { display: flex; align-items: center; }
+.prog-step {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 22px;
+  font-size: .82rem; font-weight: 700;
+  color: rgba(255,255,255,.4);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -3px; transition: all .2s;
+}
+.prog-step.on { color: var(--amber); border-bottom-color: var(--amber); }
+.prog-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 800; flex-shrink: 0; transition: all .2s;
+}
+.prog-step.on .prog-num {
+  border-color: var(--amber); background: var(--amber); color: var(--blue3);
+}
+.prog-sep { width: 36px; height: 1px; background: rgba(255,255,255,.15); }
+.prog-info { font-size: .72rem; color: rgba(255,255,255,.4); letter-spacing: .1em; }
+
+/* ═══ LAYOUT ═══ */
+.inp-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  min-height: calc(100vh - 130px);
+}
+.inp-main {
+  padding: 44px 48px 80px;
+  background: var(--bg);
+}
+.inp-side {
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  padding: 28px 20px;
+  position: sticky; top: 62px;
+  height: calc(100vh - 62px);
+  overflow-y: auto;
+}
+.inp-side::-webkit-scrollbar { width: 3px; }
+
+/* ═══ FORM HEADER ═══ */
+.form-hd {
+  padding-bottom: 28px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 36px;
+}
+.form-hd .label {
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 6px; display: block;
+}
+.form-hd h1 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.9rem; font-weight: 800;
+  color: var(--text); margin-bottom: 8px; line-height: 1.2;
+}
+.form-hd p { font-size: .94rem; color: var(--text3); font-style: italic; }
+
+/* ═══ FORM BLOCKS ═══ */
+.fblock { margin-bottom: 40px; }
+.fblock-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.fblock-num {
+  width: 30px; height: 30px;
+  background: var(--blue); color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; font-weight: 800; flex-shrink: 0;
+}
+.fblock-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.05rem; font-weight: 700; color: var(--text);
+}
+.fblock-hint {
+  font-size: .84rem; color: var(--text3);
+  padding-left: 42px; margin-bottom: 20px; line-height: 1.6;
+}
+
+/* ═══ DAY CARDS ═══ */
+.day-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px; margin-bottom: 14px;
+}
+.dcard {
+  background: var(--white);
+  border: 2px solid var(--border);
+  padding: 14px 6px; text-align: center; cursor: pointer;
+  border-radius: var(--r); transition: all .2s var(--ease);
+}
+.dcard:hover { border-color: var(--blue); background: var(--blue-pale); }
+.dcard.sel {
+  background: var(--blue); border-color: var(--blue);
+  box-shadow: var(--s-blue);
+}
+.dc-n {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.6rem; font-weight: 900; color: var(--blue);
+  display: block; line-height: 1; margin-bottom: 3px;
+}
+.dcard.sel .dc-n { color: #fff; }
+.dc-l {
+  font-size: .55rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text4); display: block; margin-bottom: 5px;
+}
+.dcard.sel .dc-l { color: rgba(255,255,255,.6); }
+.dc-p { font-size: .6rem; color: var(--text4); }
+.dcard.sel .dc-p { color: rgba(255,255,255,.5); }
+
+.day-hint-box {
+  background: var(--blue-pale);
+  border: 1px solid #93C5FD;
+  border-left: 3px solid var(--blue);
+  padding: 11px 14px;
+  font-size: .84rem; color: var(--text2);
+  display: flex; align-items: center; gap: 8px;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+
+/* ═══ CATEGORY GRID ═══ */
+.cat-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.clabel {
+  background: var(--white); border: 2px solid var(--border);
+  padding: 18px 10px 14px; text-align: center; cursor: pointer;
+  display: block; transition: all .2s var(--ease);
+  border-radius: var(--r); position: relative; overflow: hidden;
+}
+.clabel:hover { border-color: var(--blue); background: var(--blue-pale); }
+.clabel.sel { border-color: var(--blue); background: var(--blue); }
+.clabel input { display: none; }
+.ctick {
+  position: absolute; top: 5px; right: 5px;
+  width: 18px; height: 18px;
+  background: var(--amber); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .6rem; font-weight: 800; color: var(--blue3);
+  opacity: 0; transform: scale(0);
+  transition: all .18s var(--spring);
+}
+.clabel.sel .ctick { opacity: 1; transform: scale(1); }
+.ci {
+  font-size: 1.8rem; display: block; margin-bottom: 8px;
+  transition: transform .2s var(--spring);
+}
+.clabel:hover .ci, .clabel.sel .ci { transform: scale(1.12); }
+.cn {
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+  color: var(--text2); transition: color .2s;
+}
+.cs { font-size: .62rem; color: var(--text4); margin-top: 2px; transition: color .2s; }
+.clabel.sel .cn { color: #fff; }
+.clabel.sel .cs { color: rgba(255,255,255,.5); }
+.cat-note {
+  font-size: .8rem; color: var(--text3);
+  font-style: italic; margin-top: 10px;
+}
+
+/* ═══ SUBMIT ═══ */
+.sub-area {
+  padding-top: 32px;
+  border-top: 2px solid var(--border);
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+.sub-note {
+  font-size: .84rem; color: var(--text3);
+  font-style: italic; line-height: 1.6; max-width: 300px;
+}
+
+/* ═══ SIDEBAR ═══ */
+.sh {
+  font-size: .65rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--blue); padding-bottom: 9px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 13px; display: flex; align-items: center; gap: 6px;
+}
+.s-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 24px;
+}
+.sbox {
+  background: var(--bg); border: 1px solid var(--border);
+  padding: 12px 8px; text-align: center; border-radius: var(--r);
+}
+.sbox-n {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.4rem; font-weight: 900; color: var(--blue);
+  display: block; line-height: 1; margin-bottom: 2px;
+}
+.sbox-l {
+  font-size: .56rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--text4);
+}
+.sitem {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 0; border-bottom: 1px solid var(--border);
+}
+.sitem:last-child { border-bottom: none; }
+.sitem-icon { font-size: 1rem; flex-shrink: 0; }
+.sitem-name { font-size: .82rem; font-weight: 600; color: var(--text); }
+.sitem-area { font-size: .68rem; color: var(--text4); }
+.sitem-r {
+  margin-left: auto; font-size: .72rem; font-weight: 800;
+  color: var(--amber); flex-shrink: 0;
+}
+.tag-free {
+  margin-left: auto; font-size: .6rem; font-weight: 700;
+  padding: 2px 7px; background: var(--green-pale);
+  color: var(--green); border: 1px solid #86EFAC;
+  border-radius: 20px;
+}
+
+@media (max-width: 900px) {
+  .inp-layout { grid-template-columns: 1fr; }
+  .inp-side { display: none; }
+  .inp-main { padding: 24px 16px; }
+  .prog { padding: 0 16px; }
+  .cat-g { grid-template-columns: repeat(2, 1fr); }
+  .day-row { grid-template-columns: repeat(4, 1fr); }
+  .sub-area { flex-direction: column; align-items: flex-start; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="animation:fadeIn .45s ease both">
+
+<!-- PROGRESS -->
+<div class="prog">
+  <div class="prog-steps">
+    <div class="prog-step on">
+      <div class="prog-num">1</div><span>Plan Your Trip</span>
+    </div>
+    <div class="prog-sep"></div>
+    <div class="prog-step">
+      <div class="prog-num">2</div><span>View Itinerary</span>
+    </div>
+    <div class="prog-sep"></div>
+    <div class="prog-step">
+      <div class="prog-num">3</div><span>Explore Hyderabad</span>
+    </div>
+  </div>
+  <div class="prog-info">Step 1 of 2</div>
+</div>
+
+<form action="{{ url_for('generate_plan_page') }}" method="POST">
+<div class="inp-layout">
+
+  <!-- MAIN -->
+  <div class="inp-main">
+    <div class="form-hd">
+      <span class="label">✦ Smart Tour Planner</span>
+      <h1>Plan Your Hyderabad Trip</h1>
+      <p>Choose how many days you are staying and what you enjoy. We will build the perfect day-by-day itinerary.</p>
+    </div>
+
+    <!-- Block 1: Days -->
+    <div class="fblock">
+      <div class="fblock-head">
+        <div class="fblock-num">1</div>
+        <h2 class="fblock-title">How many days in Hyderabad?</h2>
+      </div>
+      <p class="fblock-hint">Each day covers up to 8 hours and 5 places — comfortable and relaxed, never rushed.</p>
+      <div class="day-row">
+        {% for n in [1,2,3,4,5,6,7] %}
+        <div class="dcard {% if n==2 %}sel{% endif %}" onclick="pickDay({{ n }},this)">
+          <span class="dc-n">{{ n }}</span>
+          <span class="dc-l">Day{% if n>1 %}s{% endif %}</span>
+          <span class="dc-p">
+            {% if n==1 %}4–5 places
+            {% elif n==2 %}8–10 places
+            {% elif n==3 %}12–15
+            {% elif n==4 %}16–20
+            {% elif n==5 %}20–25
+            {% elif n==6 %}24–28
+            {% else %}Full Tour{% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="days" id="daysInput" value="2">
+      <div class="day-hint-box">
+        💡 <span id="dHint">2 days covers all major monuments, 2 food experiences and 1 nature stop — perfect for a weekend.</span>
+      </div>
+    </div>
+
+    <!-- Block 2: Categories -->
+    <div class="fblock">
+      <div class="fblock-head">
+        <div class="fblock-num">2</div>
+        <h2 class="fblock-title">What are your interests?</h2>
+      </div>
+      <p class="fblock-hint">Pick one or more. Leave all blank for a perfectly balanced mixed plan.</p>
+      <div class="cat-g">
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Heritage">
+          <span class="ctick">✓</span>
+          <span class="ci">🏛️</span>
+          <div class="cn">Heritage</div>
+          <div class="cs">Charminar · Golconda</div>
+        </label>
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Religious">
+          <span class="ctick">✓</span>
+          <span class="ci">🕌</span>
+          <div class="cn">Religious</div>
+          <div class="cs">Mosques · Temples</div>
+        </label>
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Museum">
+          <span class="ctick">✓</span>
+          <span class="ci">🏺</span>
+          <div class="cn">Museums</div>
+          <div class="cs">Salar Jung · Birla</div>
+        </label>
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Food &amp; Dining">
+          <span class="ctick">✓</span>
+          <span class="ci">🍛</span>
+          <div class="cn">Food</div>
+          <div class="cs">Biryani · Haleem</div>
+        </label>
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Nature &amp; Parks">
+          <span class="ctick">✓</span>
+          <span class="ci">🌿</span>
+          <div class="cn">Nature</div>
+          <div class="cs">KBR · Zoo</div>
+        </label>
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Lakes &amp; Waterfront">
+          <span class="ctick">✓</span>
+          <span class="ci">💧</span>
+          <div class="cn">Lakes</div>
+          <div class="cs">Hussain Sagar</div>
+        </label>
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Shopping">
+          <span class="ctick">✓</span>
+          <span class="ci">🛍️</span>
+          <div class="cn">Shopping</div>
+          <div class="cs">Laad Bazaar · Pearls</div>
+        </label>
+        <label class="clabel" onclick="togCat(this)">
+          <input type="checkbox" name="categories" value="Entertainment">
+          <span class="ctick">✓</span>
+          <span class="ci">🎢</span>
+          <div class="cn">Entertainment</div>
+          <div class="cs">Ramoji · Wonderla</div>
+        </label>
+      </div>
+      <p class="cat-note">✦ One Hyderabadi food experience is included every day automatically.</p>
+    </div>
+
+    <!-- Submit -->
+    <div class="sub-area">
+      <button type="submit" class="btn btn-blue btn-lg">
+        Generate My Itinerary
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+      <p class="sub-note">Your personalised plan — with real addresses, timings and Google Maps links — is ready in seconds.</p>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="inp-side">
+    <p class="sh">📊 Quick Stats</p>
+    <div class="s-stats">
+      <div class="sbox"><span class="sbox-n">100+</span><span class="sbox-l">Places</span></div>
+      <div class="sbox"><span class="sbox-n">15</span><span class="sbox-l">Areas</span></div>
+      <div class="sbox"><span class="sbox-n">4.6</span><span class="sbox-l">Avg Rating</span></div>
+      <div class="sbox"><span class="sbox-n">Free</span><span class="sbox-l">To Use</span></div>
+    </div>
+
+    <p class="sh">⭐ Must-See Places</p>
+    <div style="margin-bottom:24px">
+      {% for p in must_see %}
+      <div class="sitem">
+        <span class="sitem-icon">
+          {% if p.category=='Heritage' %}🏛️
+          {% elif p.category=='Religious' %}🕌
+          {% elif p.category=='Museum' %}🏺
+          {% elif p.category=='Food & Dining' %}🍛
+          {% elif p.category=='Entertainment' %}🎢
+          {% else %}📍{% endif %}
+        </span>
+        <div>
+          <div class="sitem-name">{{ p.name }}</div>
+          <div class="sitem-area">{{ p.area_name }}</div>
+        </div>
+        <span class="sitem-r">{{ p.rating }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="sh">🆓 Free Entry</p>
+    <div>
+      {% for p in free_places %}
+      <div class="sitem">
+        <span class="sitem-icon">✦</span>
+        <div>
+          <div class="sitem-name">{{ p.name }}</div>
+          <div class="sitem-area">{{ p.category }}</div>
+        </div>
+        <span class="tag-free">Free</span>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+
+</div>
+</form>
+</div>
+
+<script>
+const hints = {
+  1: "1 day — Charminar, Golconda, Salar Jung and one food stop. The best of Hyderabad in 8 hours.",
+  2: "2 days covers all major monuments, 2 food experiences and 1 nature stop. Perfect for a weekend.",
+  3: "3 days — full heritage, museums, bazaars and KBR Park. A complete Hyderabad experience.",
+  4: "4 days — adds Falaknuma Palace, Ramoji Film City and deeper food exploration.",
+  5: "5 days — Pearl Market, Sound & Light Show and every major area of the city.",
+  6: "6 days — every major area at a relaxed, comfortable pace.",
+  7: "7 days — the complete Grand Hyderabad Tour across all 15 areas."
+};
+function pickDay(n, el) {
+  document.querySelectorAll('.dcard').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('daysInput').value = n;
+  document.getElementById('dHint').textContent = hints[n];
+}
+function togCat(l) {
+  setTimeout(() => { l.classList.toggle('sel', l.querySelector('input').checked); }, 0);
+}
+</script>
+{% endblock %}

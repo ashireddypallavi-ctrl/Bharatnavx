@@ -1,0 +1,25 @@
+# BharatNavX - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Web Framework
+Flask==2.3.0
+flask-cors==4.0.0
+
+# Database
+mysql-connector-python==8.0.33
+
+# Environment Configuration
+python-dotenv==1.0.0
+
+# Production Server
+gunicorn==20.1.0
+waitress==2.1.2
+
+# Session Management
+Flask-Session==0.5.0
+
+# Security & Validation
+werkzeug==2.3.0
+
+# Utilities
+requests==2.31.0

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>
+  {% if page == 'signup' %}Create Account
+  {% elif page == 'forgot' %}Forgot Password
+  {% elif page == 'reset' %}Reset Password
+  {% else %}Login
+  {% endif %} — BharatNavX
+</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --blue:    #1B4F8A;
+  --blue2:   #1565C0;
+  --blue3:   #0D3B6E;
+  --amber:   #F59E0B;
+  --orange:  #F4511E;
+  --white:   #ffffff;
+  --bg:      #F0F4FF;
+  --text:    #1a1a2e;
+  --text2:   #4a5568;
+  --text3:   #718096;
+  --border:  #e2e8f0;
+  --r:       12px;
+  --ease:    cubic-bezier(.4,0,.2,1);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--blue3);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 0;
+}
+
+/* Background effects */
+body::before {
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(245,158,11,.12) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(21,101,192,.3) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(13,59,110,.8) 0%, transparent 70%);
+}
+body::after {
+  content:'';
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Floating orbs */
+.orb {
+  position:absolute;border-radius:50%;filter:blur(60px);
+  pointer-events:none;animation:orbFloat 8s ease-in-out infinite;
+}
+.orb1{width:300px;height:300px;background:rgba(245,158,11,.08);top:-100px;left:-100px;animation-delay:0s;}
+.orb2{width:400px;height:400px;background:rgba(21,101,192,.12);bottom:-150px;right:-100px;animation-delay:-3s;}
+.orb3{width:200px;height:200px;background:rgba(244,81,30,.06);top:50%;left:20%;animation-delay:-5s;}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+
+/* Main card */
+.auth-wrap {
+  position:relative;z-index:10;
+  width:100%;max-width:440px;
+  margin:20px;
+  animation: cardIn .7s var(--ease) both;
+}
+@keyframes cardIn {
+  from{opacity:0;transform:translateY(30px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Logo area */
+.auth-logo {
+  text-align:center;margin-bottom:28px;
+  animation: fadeDown .6s var(--ease) .1s both;
+}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+
+.logo-emblem {
+  width:72px;height:72px;
+  background:linear-gradient(135deg,var(--blue2),var(--blue3));
+  border:2px solid rgba(245,158,11,.4);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;margin:0 auto 14px;
+  box-shadow:0 0 0 8px rgba(245,158,11,.06), 0 20px 40px rgba(0,0,0,.3);
+  animation: emblemSpin .8s var(--ease) .2s both;
+}
+@keyframes emblemSpin{from{opacity:0;transform:rotate(-90deg) scale(0)}to{opacity:1;transform:rotate(0) scale(1)}}
+
+.logo-name {
+  font-family:'Poppins',sans-serif;
+  font-size:1.8rem;font-weight:900;
+  color:#fff;letter-spacing:-.02em;
+  text-shadow:0 0 30px rgba(245,158,11,.3);
+}
+.logo-name span{color:var(--amber);}
+.logo-sub {
+  font-size:.72rem;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.35);margin-top:4px;
+}
+
+/* Card */
+.auth-card {
+  background:rgba(255,255,255,.97);
+  border-radius:20px;
+  padding:36px 32px;
+  box-shadow:0 32px 80px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.1);
+  backdrop-filter:blur(20px);
+}
+
+/* Tabs */
+.auth-tabs {
+  display:flex;gap:4px;
+  background:var(--bg);
+  border-radius:10px;
+  padding:4px;
+  margin-bottom:28px;
+}
+.auth-tab {
+  flex:1;padding:9px;border:none;background:transparent;
+  font-family:'Inter',sans-serif;font-size:.84rem;font-weight:600;
+  color:var(--text3);border-radius:7px;cursor:pointer;
+  transition:all .2s var(--ease);
+}
+.auth-tab.on {
+  background:#fff;color:var(--blue);
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+/* Form title */
+.form-title {
+  font-family:'Poppins',sans-serif;
+  font-size:1.3rem;font-weight:800;
+  color:var(--text);margin-bottom:6px;
+}
+.form-sub {
+  font-size:.82rem;color:var(--text3);margin-bottom:24px;
+}
+
+/* Input groups */
+.inp-group {
+  margin-bottom:16px;
+  animation:fadeUp .4s var(--ease) both;
+}
+.inp-group:nth-child(1){animation-delay:.05s}
+.inp-group:nth-child(2){animation-delay:.1s}
+.inp-group:nth-child(3){animation-delay:.15s}
+.inp-group:nth-child(4){animation-delay:.2s}
+.inp-group:nth-child(5){animation-delay:.25s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.inp-label {
+  display:block;font-size:.76rem;font-weight:700;
+  color:var(--text2);margin-bottom:6px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.inp-wrap {
+  position:relative;
+}
+.inp-wrap .inp-icon {
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  font-size:1rem;pointer-events:none;
+}
+.inp-field {
+  width:100%;padding:12px 14px 12px 40px;
+  border:1.5px solid var(--border);border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:.9rem;
+  color:var(--text);background:#fff;
+  outline:none;transition:all .2s var(--ease);
+}
+.inp-field:focus {
+  border-color:var(--blue2);
+  box-shadow:0 0 0 3px rgba(21,101,192,.1);
+}
+.inp-toggle {
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;
+  font-size:.9rem;color:var(--text3);padding:4px;
+}
+
+/* Error & success */
+.auth-error {
+  background:#FFF5F5;border:1.5px solid #FC8181;
+  color:#C53030;border-radius:8px;
+  padding:10px 14px;font-size:.82rem;font-weight:600;
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.auth-success {
+  background:#F0FFF4;border:1.5px solid #68D391;
+  color:#276749;border-radius:8px;
+  padding:10px 14px;font-size:.82rem;font-weight:600;
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+
+/* Forgot link */
+.forgot-link {
+  display:block;text-align:right;
+  font-size:.78rem;font-weight:600;color:var(--blue2);
+  text-decoration:none;margin-top:-8px;margin-bottom:20px;
+  transition:color .2s;
+}
+.forgot-link:hover{color:var(--blue3);}
+
+/* Submit button */
+.btn-auth {
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--blue2),var(--blue3));
+  color:#fff;border:none;border-radius:10px;
+  font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .2s var(--ease);
+  box-shadow:0 4px 16px rgba(21,101,192,.35);
+  position:relative;overflow:hidden;
+}
+.btn-auth::after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-auth:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(21,101,192,.4);}
+.btn-auth:hover::after{opacity:1;}
+.btn-auth:active{transform:translateY(0);}
+
+/* Divider */
+.divider {
+  display:flex;align-items:center;gap:12px;
+  margin:20px 0;color:var(--text3);font-size:.78rem;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* Google button */
+.btn-google {
+  width:100%;padding:12px 14px;
+  background:#fff;border:1.5px solid var(--border);border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;
+  color:var(--text);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all .2s var(--ease);
+}
+.btn-google:hover{background:var(--bg);border-color:#cbd5e0;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.google-icon {
+  width:20px;height:20px;
+}
+
+/* Switch link */
+.switch-text {
+  text-align:center;margin-top:20px;
+  font-size:.82rem;color:var(--text3);
+}
+.switch-text a {
+  color:var(--blue2);font-weight:700;text-decoration:none;
+}
+.switch-text a:hover{text-decoration:underline;}
+
+/* Demo Credentials Box */
+.demo-creds {
+  background: linear-gradient(135deg, rgba(245,158,11,.08) 0%, rgba(21,101,192,.08) 100%);
+  border: 1.5px solid rgba(245,158,11,.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 24px;
+  font-size: .82rem;
+}
+.demo-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: rgba(245,158,11,.8);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.demo-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.demo-item:last-child { border-bottom: none; }
+.demo-key {
+  color: var(--text3);
+  font-weight: 600;
+}
+.demo-val {
+  color: var(--blue2);
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  user-select: all;
+}
+.demo-val:hover { color: var(--amber); }
+
+/* Password strength */
+.pwd-strength {
+  margin-top:6px;height:3px;
+  background:var(--border);border-radius:3px;overflow:hidden;
+}
+.pwd-strength-bar {
+  height:100%;width:0%;border-radius:3px;
+  transition:all .3s var(--ease);
+}
+
+/* Requirements */
+.pwd-reqs {
+  margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px;
+}
+.pwd-req {
+  font-size:.7rem;color:var(--text3);
+  display:flex;align-items:center;gap:4px;
+}
+.pwd-req.met{color:#276749;}
+.pwd-req-dot {
+  width:6px;height:6px;border-radius:50%;
+  background:var(--border);flex-shrink:0;transition:background .2s;
+}
+.pwd-req.met .pwd-req-dot{background:#68D391;}
+
+/* Responsive */
+@media(max-width:480px){
+  .auth-card{padding:24px 20px;}
+  .logo-name{font-size:1.5rem;}
+}
+
+/* ════ SPLASH SCREEN ════ */
+#splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0D3B6E,#0a1628);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+#splash::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 40% 40%,rgba(27,79,138,.5) 0%,transparent 60%),radial-gradient(circle at 70% 70%,rgba(245,158,11,.06) 0%,transparent 50%);}
+#splash::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(21,101,192,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(21,101,192,.04) 1px,transparent 1px);background-size:48px 48px;}
+.gov-strip{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#F59E0B,#F4511E,#1565C0,#F59E0B);background-size:200% auto;animation:stripSlide 3s linear infinite;z-index:3;}
+@keyframes stripSlide{to{background-position:200% center}}
+.splash-content{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+.splash-emblem{width:100px;height:100px;background:linear-gradient(135deg,#1565C0,#0D3B6E);border:2px solid rgba(245,158,11,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.8rem;box-shadow:0 0 0 10px rgba(245,158,11,.07),0 0 0 20px rgba(245,158,11,.03),0 20px 60px rgba(0,0,0,.5);animation:splashEmblemIn 1s cubic-bezier(.34,1.56,.64,1) .3s both;}
+@keyframes splashEmblemIn{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.splash-brand-name{font-size:3rem;font-weight:900;letter-spacing:-.02em;color:#fff;line-height:1;text-shadow:0 0 40px rgba(245,158,11,.3);white-space:nowrap;overflow:hidden;border-right:3px solid #F59E0B;width:0;animation:splashType 1.4s steps(10,end) 1s forwards,splashBlink .7s step-end infinite 1s;}
+.splash-brand-name span{color:#F59E0B;}
+@keyframes splashType{from{width:0}to{width:100%;border-right-color:transparent}}
+@keyframes splashBlink{0%,100%{border-right-color:#F59E0B}50%{border-right-color:transparent}}
+.splash-brand-sub{font-size:.75rem;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.4);animation:splashFadeUp .6s ease 2.8s both;opacity:0;}
+.splash-badge{padding:9px 22px;border:1px solid rgba(245,158,11,.25);border-radius:4px;font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);animation:splashFadeUp .8s ease 3s both;opacity:0;display:flex;align-items:center;gap:8px;}
+.splash-badge-dot{width:6px;height:6px;background:#F59E0B;border-radius:50%;animation:splashBadgeBlink 1.5s ease infinite;}
+@keyframes splashBadgeBlink{0%,100%{opacity:1}50%{opacity:.2}}
+.splash-prog-wrap{width:320px;animation:splashFadeUp .8s ease 3.2s both;opacity:0;}
+.splash-prog-top{display:flex;justify-content:space-between;margin-bottom:8px;font-size:.63rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.splash-prog-pct{color:#F59E0B;font-weight:700;}
+.splash-prog-track{width:100%;height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.splash-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#1565C0,#F59E0B);border-radius:2px;animation:splashProgGrow 5.5s ease-out 3.5s forwards;}
+@keyframes splashProgGrow{0%{width:0%}30%{width:35%}60%{width:70%}85%{width:88%}100%{width:100%}}
+.splash-skip{position:absolute;bottom:28px;right:36px;padding:7px 20px;background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.3);font-size:.72rem;font-weight:600;letter-spacing:.08em;border-radius:4px;cursor:pointer;transition:all .2s;z-index:5;animation:splashFadeUp .5s ease 4s both;}
+.splash-skip:hover{border-color:rgba(245,158,11,.4);color:rgba(245,158,11,.8);}
+@keyframes splashFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.03)}}
+</style>
+</head>
+<body>
+
+<!-- ════ SPLASH SCREEN ════ -->
+<div id="splash">
+  <div class="gov-strip"></div>
+  <div class="splash-content">
+    <div class="splash-emblem">🕌</div>
+    <div class="splash-brand-name">Bharat<span>NavX</span></div>
+    <div class="splash-brand-sub">Smart Tourism · City of Pearls · Hyderabad</div>
+    <div class="splash-badge">
+      <div class="splash-badge-dot"></div>
+      Official Smart Tourism Platform
+    </div>
+    <div class="splash-prog-wrap">
+      <div class="splash-prog-top">
+        <span id="splashProgText">Initialising system…</span>
+        <span class="splash-prog-pct" id="splashProgPct">0%</span>
+      </div>
+      <div class="splash-prog-track"><div class="splash-prog-fill"></div></div>
+    </div>
+  </div>
+  <button class="splash-skip" onclick="closeSplash()">Skip →</button>
+</div>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="auth-wrap">
+
+  <!-- Logo -->
+  <div class="auth-logo">
+    <div class="logo-emblem">🕌</div>
+    <div class="logo-name">Bharat<span>NavX</span></div>
+    <div class="logo-sub">Smart Tourism · City of Pearls · Hyderabad</div>
+  </div>
+
+  <!-- Card -->
+  <div class="auth-card">
+
+    {% if page == 'forgot' %}
+    <!-- ── FORGOT PASSWORD ── -->
+    <h2 class="form-title">Forgot Password?</h2>
+    <p class="form-sub">Enter your email and we'll send you a 6-digit OTP.</p>
+
+    {% if error %}
+    <div class="auth-error">⚠️ {{ error }}</div>
+    {% endif %}
+    {% if message %}
+    <div class="auth-success">✅ {{ message }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="inp-group">
+        <label class="inp-label">Email Address</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">📧</span>
+          <input class="inp-field" type="email" name="email" placeholder="you@email.com" required>
+        </div>
+      </div>
+      <button type="submit" class="btn-auth">Send  →</button>
+    </form>
+    <p class="switch-text">Remember your password? <a href="{{ url_for('auth.login') }}">Login</a></p>
+
+    {% elif page == 'reset' %}
+    <!-- ── RESET PASSWORD ── -->
+    <h2 class="form-title">Reset Password</h2>
+    <p class="form-sub">Enter your new password below.</p>
+
+    {% if error %}
+    <div class="auth-error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <input type="hidden" name="token" value="{{ token }}">
+      <div class="inp-group">
+        <label class="inp-label">New Password</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">🔒</span>
+          <input class="inp-field" type="password" id="newpwd" name="password" placeholder="Min 6 characters" required>
+          <button type="button" class="inp-toggle" onclick="togglePwd('newpwd',this)">👁</button>
+        </div>
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Confirm Password</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">🔒</span>
+          <input class="inp-field" type="password" name="confirm_password" placeholder="Repeat password" required>
+        </div>
+      </div>
+      <button type="submit" class="btn-auth">Reset Password →</button>
+    </form>
+
+    {% else %}
+    <!-- ── LOGIN / SIGNUP TABS ── -->
+    <div class="auth-tabs">
+      <button class="auth-tab {% if page=='login' or not page %}on{% endif %}"
+        onclick="switchTab('login')">Login</button>
+      <button class="auth-tab {% if page=='signup' %}on{% endif %}"
+        onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    {% if error %}
+    <div class="auth-error">⚠️ {{ error }}</div>
+    {% endif %}
+    {% if message %}
+    <div class="auth-success">✅ {{ message }}</div>
+    {% endif %}
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" style="display:{% if page=='signup' %}none{% else %}block{% endif %}">
+      <h2 class="form-title">Welcome back! 👋</h2>
+      <p class="form-sub">Login to explore the City of Pearls</p>
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="inp-group">
+          <label class="inp-label">Username or Email</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">👤</span>
+            <input class="inp-field" type="text" name="identifier" placeholder="username or email" required autocomplete="username">
+          </div>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Password</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">🔒</span>
+            <input class="inp-field" type="password" id="loginPwd" name="password" placeholder="Your password" required autocomplete="current-password">
+            <button type="button" class="inp-toggle" onclick="togglePwd('loginPwd',this)">👁</button>
+          </div>
+        </div>
+        <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">Forgot password?</a>
+        <button type="submit" class="btn-auth">Login to BharatNavX →</button>
+      </form>
+
+      <div class="divider">or continue with</div>
+      <button class="btn-google" onclick="googleLogin()">
+        <svg class="google-icon" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Continue with Google
+      </button>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" style="display:{% if page=='signup' %}block{% else %}none{% endif %}">
+      <h2 class="form-title">Create Account ✨</h2>
+      <p class="form-sub">Join BharatNavX and start exploring!</p>
+      <form method="POST" action="{{ url_for('auth.signup') }}">
+        <div class="inp-group">
+          <label class="inp-label">Full Name</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">😊</span>
+            <input class="inp-field" type="text" name="full_name" placeholder="Your full name" required>
+          </div>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Username</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">👤</span>
+            <input class="inp-field" type="text" name="username" placeholder="letters, numbers, underscore" required pattern="[a-zA-Z0-9_]+">
+          </div>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Email Address</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">📧</span>
+            <input class="inp-field" type="email" name="email" placeholder="you@email.com" required>
+          </div>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Password</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">🔒</span>
+            <input class="inp-field" type="password" id="signupPwd" name="password" placeholder="Min 6 characters" required oninput="checkStrength(this.value)">
+            <button type="button" class="inp-toggle" onclick="togglePwd('signupPwd',this)">👁</button>
+          </div>
+          <div class="pwd-strength"><div class="pwd-strength-bar" id="strengthBar"></div></div>
+          <div class="pwd-reqs">
+            <div class="pwd-req" id="req-len"><div class="pwd-req-dot"></div>6+ characters</div>
+            <div class="pwd-req" id="req-num"><div class="pwd-req-dot"></div>Has a number</div>
+            <div class="pwd-req" id="req-upper"><div class="pwd-req-dot"></div>Has uppercase</div>
+            <div class="pwd-req" id="req-special"><div class="pwd-req-dot"></div>Has symbol</div>
+          </div>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Confirm Password</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">🔒</span>
+            <input class="inp-field" type="password" name="confirm_password" placeholder="Repeat your password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-auth">Create My Account →</button>
+      </form>
+
+      <div class="divider">or</div>
+      <button class="btn-google" onclick="googleLogin()">
+        <svg class="google-icon" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Sign up with Google
+      </button>
+    </div>
+
+    {% endif %}
+  </div><!-- /auth-card -->
+
+  <p style="text-align:center;color:rgba(255,255,255,.3);font-size:.72rem;margin-top:16px;">
+    © 2025 BharatNavX · Smart Tourism Platform · Hyderabad
+  </p>
+
+</div><!-- /auth-wrap -->
+
+<script>
+/* ════ SPLASH SCREEN ════ */
+(function(){
+  const splash = document.getElementById('splash');
+  if(!splash) return;
+  
+  const texts = ['Initialising…','Loading system…','Welcome back…','Almost there…'];
+  let ti=0;
+  const tEl=document.getElementById('splashProgText');
+  const pEl=document.getElementById('splashProgPct');
+  
+  const txtInterval = setInterval(()=>{ 
+    if(ti<texts.length) tEl.textContent=texts[ti++]; 
+  }, 1200);
+  
+  let pct=0;
+  const pctInterval = setInterval(()=>{ 
+    if(pct<100){ pct++; pEl.textContent=pct+'%'; } 
+    else clearInterval(pctInterval);
+  }, 65);
+
+  // Auto close splash after 5 sec
+  const timer = setTimeout(closeSplash, 5000);
+  
+  function closeSplash(){
+    clearTimeout(timer);
+    clearInterval(txtInterval);
+    clearInterval(pctInterval);
+    splash.style.animation='splashOut .8s ease forwards';
+    setTimeout(()=>splash.remove(),800);
+  }
+  
+  window.closeSplash=closeSplash;
+})();
+
+// ════ PAGE FADE-IN ════
+document.body.style.opacity = '0';
+window.addEventListener('load', () => {
+  document.body.style.transition = 'opacity .35s ease';
+  document.body.style.opacity = '1';
+});
+
+// Switch between login and signup tabs
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('loginForm').style.display  = isLogin ? 'block' : 'none';
+  document.getElementById('signupForm').style.display = isLogin ? 'none'  : 'block';
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    t.classList.toggle('on', isLogin ? i === 0 : i === 1);
+  });
+}
+
+// Toggle password visibility
+function togglePwd(id, btn) {
+  const inp = document.getElementById(id);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+// Password strength checker
+function checkStrength(val) {
+  const bar   = document.getElementById('strengthBar');
+  const reqs  = {
+    len:     val.length >= 6,
+    num:     /\d/.test(val),
+    upper:   /[A-Z]/.test(val),
+    special: /[^a-zA-Z0-9]/.test(val),
+  };
+  const score = Object.values(reqs).filter(Boolean).length;
+  const colors = ['', '#FC8181', '#F59E0B', '#68D391', '#38A169'];
+  const widths = ['0%', '25%', '50%', '75%', '100%'];
+  bar.style.width      = widths[score];
+  bar.style.background = colors[score];
+
+  Object.entries(reqs).forEach(([key, met]) => {
+    document.getElementById('req-' + key)?.classList.toggle('met', met);
+  });
+}
+
+// Google login placeholder
+function googleLogin() {
+  alert('Google Login coming soon!\nFor now please use username/password signup.');
+}
+
+// Auto-switch tab if on signup page
+{% if page == 'signup' %}
+switchTab('signup');
+{% endif %}
+</script>
+</body>
+</html>
