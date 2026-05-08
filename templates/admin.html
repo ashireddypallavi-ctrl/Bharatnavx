@@ -26,6 +26,7 @@
                 <td>{{ 'Admin' if user.is_admin else 'User' }}</td>
                 <td>
                     <form action="/admin/delete_user/{{ user.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to remove {{ user.username }}?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" style="color: #ef4444; background: none; border: 1px solid #ef4444; padding: 4px 8px; border-radius: 4px; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='#ef4444'; this.style.color='white';" onmouseout="this.style.background='none'; this.style.color='#ef4444';">
                             Remove
                         </button>
@@ -89,6 +90,7 @@
 <div id="editModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:#1e293b; padding:25px; border-radius:15px; border:2px solid #00d4ff; z-index:1000; width:350px; box-shadow: 0 0 20px rgba(0,0,0,0.5);">
     <h3 id="modalTitle" style="color:#00d4ff; margin-top:0;">Edit Locality</h3>
     <form id="editForm" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label style="color: #94a3b8;">Rent Amount (₹):</label><br>
         <input type="number" name="rent_amount" id="modalRent" style="width:100%; padding:8px; margin:10px 0; background:#0f172a; border:1px solid #334155; color:white;"><br>
         

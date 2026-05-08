@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
 <!-- SEO Meta Tags -->
-<meta name="description" content="BharatNavX - Official Smart Tourism Platform for Hyderabad. Explore 40+ areas, 100+ places, heritage sites, restaurants, shopping zones and plan perfect trips with AI-powered itineraries.">
+<meta name="description" content="BharatNavX - Official Smart Tourism Platform for Hyderabad. Explore the city with curated places, localities, heritage sites, food, shopping and AI-powered itineraries.">
 <meta name="keywords" content="Hyderabad tourism, travel guide, attractions, places to visit, trip planner, heritage sites, restaurants, shopping, hotels, Hyderabad travel">
 <meta name="author" content="BharatNavX - Smart Tourism">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -73,8 +73,8 @@
 
 <title>{% block title %}BharatNavX - Smart Tourism Platform for Hyderabad{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
-<link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
-<link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('favicon') }}">
+<link rel="apple-touch-icon" href="{{ url_for('apple_touch_icon') }}">
 
 <!-- Performance & Security Headers -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https:">
@@ -118,9 +118,39 @@
 @keyframes splashSkyRise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
 @keyframes splashFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes splashOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.03)}}
+
+.back-fab {
+  position: fixed;
+  top: 84px;
+  left: 18px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(13,59,110,.92);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 10px 28px rgba(0,0,0,.18);
+  text-decoration: none;
+  font-size: .84rem;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+.back-fab:hover { background: rgba(21,101,192,.96); }
+.back-fab .bf-ico { font-size: 1rem; line-height: 1; }
+@media (max-width: 720px) {
+  .back-fab { top: 74px; left: 12px; padding: 9px 12px; font-size: .78rem; }
+}
 </style>
 </head>
 <body>
+
+<a href="javascript:void(0)" class="back-fab" onclick="goBackSmart()" aria-label="Go back">
+  <span class="bf-ico">←</span>
+  <span>Back</span>
+</a>
 
 <!-- ════ SPLASH SCREEN ════ -->
 <div id="splash">
@@ -244,7 +274,10 @@
     <a href="{{ url_for('admin_dashboard') }}" class="nav-lk" style="color:#10b981;font-weight:700;border:1.5px solid #10b981;padding:6px 14px;border-radius:6px;">📊 Dashboard</a>
     {% endif %}
     <a href="{{ url_for('tour_input') }}" class="nav-btn">Plan My Trip ✈️</a>
-    <a href="{{ url_for('auth.logout') }}" class="nav-btn" style="background:#ef4444;color:#fff;margin-left:8px;">Logout</a>
+    <form action="{{ url_for('auth.logout') }}" method="POST" style="display:inline;margin:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="nav-btn" style="background:#ef4444;color:#fff;margin-left:8px;border:none;cursor:pointer;">Logout</button>
+    </form>
   </div>
 </nav>
 
@@ -429,44 +462,11 @@
   </div>
 </div>
 
-<!-- ════ VOICE FAB ════ -->
-<button id="voiceFab" onclick="togVoice()" title="Voice Assistant">🎙️</button>
 
-<!-- ════ VOICE PANEL ════ -->
-<div id="voicePanel">
-  <div class="vp-head">
-    <div class="vp-head-ico">🎙️</div>
-    <div>
-      <div class="vp-head-name">Voice Guide</div>
-      <div class="vp-head-sub">Speak to navigate</div>
-    </div>
-    <button class="vp-close" onclick="togVoice()">✕</button>
-  </div>
-  <div class="vp-body">
-    <div id="vStatus">Click Start then speak a command or question about Hyderabad.</div>
-    <div class="vp-btns">
-      <button class="vbtn vbtn-go"   id="vStart" onclick="startVoice()">🎙️ Start</button>
-      <button class="vbtn vbtn-stop" id="vStop"  onclick="stopVoice()" style="display:none">⏹ Stop</button>
-    </div>
-  </div>
-  <div class="vp-cmds">
-    <div class="vcmd"><strong>"Go to home"</strong> Navigate home</div>
-    <div class="vcmd"><strong>"Plan my trip"</strong> Trip planner</div>
-    <div class="vcmd"><strong>"Find locality"</strong> Browse areas</div>
-    <div class="vcmd"><strong>"About Charminar"</strong> Place details</div>
-    <div class="vcmd"><strong>"Best biryani"</strong> Food guide</div>
-  </div>
-</div>
-
-<!-- ════ VOICE ASSISTANT FAB ════ -->
-<div style="position:fixed;bottom:100px;right:24px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
-  <div id="voiceStatus" style="background:rgba(0,0,0,.8);color:#fff;padding:10px 16px;border-radius:8px;font-size:0.85rem;max-width:280px;opacity:0.6;transition:all 0.3s;text-align:right;">✨ Ready. Click 🎤</div>
-  <button id="voiceMicBtn" onclick="toggleVoice()" style="width:64px;height:64px;border-radius:50%;border:none;background:linear-gradient(135deg, #1565C0, #0D3B6E);color:#fff;font-size:1.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(21, 101, 192, 0.35);transition:all 0.3s ease;font-weight:700;">🎤 Listen</button>
-</div>
 
 <div id="realPlane" style="display: none;">✈️</div>
 <script src="{{ url_for('static',filename='js/main.js') }}"></script>
-<script src="{{ url_for('static',filename='js/voice-assistant.js') }}"></script>
+
 {% block js %}{% endblock %}
 <script>
 /* ══════════════════ NAV SEARCH ══════════════════ */
@@ -545,14 +545,27 @@ function doAsk(msg) {
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify({message: msg})
   })
-  .then(r => r.json())
+  .then(r => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+    return r.json();
+  })
   .then(data => {
     removeTyping();
     renderBotReply(data);
-    if (window.voiceActive && data.reply)
-      speakText(data.reply.replace(/\*\*/g,'').replace(/<[^>]*>/g,'').substring(0,200));
   })
-  .catch(() => { removeTyping(); appendBotMsg('Connection error — please try again.'); });
+  .catch(err => { 
+    console.error('Chatbot error:', err); 
+    removeTyping(); 
+    appendBotMsg('Connection error — please try again.'); 
+  });
+}
+
+function goBackSmart() {
+  if (window.history.length > 1) {
+    window.history.back();
+    return;
+  }
+  window.location.href = "{{ url_for('home') }}";
 }
 function renderBotReply(data) {
   const box  = document.getElementById('chatMsgs');
@@ -617,81 +630,17 @@ function showTyping() {
 }
 function removeTyping() { const t=document.getElementById('typingRow'); if(t) t.remove(); }
 
-/* ══════════════════ VOICE ══════════════════ */
-let vOpen=false, vRecog=null;
-window.voiceActive = false;
 
-function togVoice() { vOpen=!vOpen; document.getElementById('voicePanel').classList.toggle('open',vOpen); }
-
-function startVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { document.getElementById('vStatus').textContent='Use Chrome for voice support.'; return; }
-  window.voiceActive = true;
-  vRecog = new SR(); vRecog.lang='en-IN'; vRecog.continuous=false; vRecog.interimResults=true;
-  vRecog.onstart = () => {
-    document.getElementById('vStatus').innerHTML = '<div class="wvs"><div class="wv"></div><div class="wv"></div><div class="wv"></div><div class="wv"></div><div class="wv"></div></div><br><em>Listening…</em>';
-    document.getElementById('voiceFab').classList.add('listening');
-    document.getElementById('vStart').style.display='none';
-    document.getElementById('vStop').style.display='flex';
-  };
-  vRecog.onresult = e => {
-    const t = Array.from(e.results).map(r=>r[0].transcript).join('');
-    document.getElementById('vStatus').innerHTML = `<strong>You said:</strong><br>"${t}"`;
-    if (e.results[0].isFinal) handleVoiceCmd(t.toLowerCase().trim());
-  };
-  vRecog.onerror = (event) => {
-    let msg = 'Could not hear. Try again.';
-    if (event.error === 'not-allowed') {
-      msg = '<b>🔒 Microphone Access Denied</b><br><b>Fix:</b><br><b>Chrome/Edge:</b> 1️⃣ Click lock icon next to URL 2️⃣ Select Allow for Microphone 3️⃣ Refresh page<br><b>Firefox:</b> 1️⃣ Click shield icon 2️⃣ Allow microphone<br><b>Safari:</b> Settings → Privacy → Microphone → Allow';
-    } else if (event.error === 'no-speech') {
-      msg = '🤐 No speech detected. Please speak clearly and try again.';
-    } else if (event.error === 'network') {
-      msg = '📡 Network error. Check your internet connection.';
-    }
-    document.getElementById('vStatus').innerHTML = msg;
-    stopVoice();
-  }
-  vRecog.onend = stopVoice;
-  vRecog.start();
-}
-function stopVoice() {
-  if (vRecog) vRecog.stop();
-  document.getElementById('voiceFab').classList.remove('listening');
-  document.getElementById('vStart').style.display='flex';
-  document.getElementById('vStop').style.display='none';
-}
-function handleVoiceCmd(cmd) {
-  if      (cmd.includes('home'))                      { speakAndGo('Taking you home!', '/'); }
-  else if (cmd.includes('plan') || cmd.includes('trip')) { speakAndGo('Opening trip planner!', '/tour'); }
-  else if (cmd.includes('locality') || cmd.includes('area')) { speakAndGo('Opening locality finder!', '/locality'); }
-  else {
-    speakText('Let me find that for you');
-    document.getElementById('vStatus').innerHTML = `🔍 Searching: <em>"${cmd}"</em>`;
-    if (!chatIsOpen) togChat();
-    setTimeout(() => qAsk(cmd), 450);
-  }
-}
-function speakAndGo(msg, url) {
-  document.getElementById('vStatus').innerHTML = `✅ <strong>${msg}</strong>`;
-  speakText(msg);
-  setTimeout(() => location.href = url, 1000);
-}
-function speakText(txt) {
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt.replace(/<[^>]*>/g,'').substring(0,230));
-  u.lang='en-IN'; u.rate=0.93; u.pitch=1.05;
-  const voices = speechSynthesis.getVoices();
-  const v = voices.find(x=>x.lang==='en-IN') || voices.find(x=>x.lang.startsWith('en'));
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
-}
-speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 
 /* ══════════════════ SPLASH SCREEN ══════════════════ */
 (function(){
   const splash = document.getElementById('splash');
   if(!splash) return;
+  const splashSeenKey = 'bharatnavxSplashSeen';
+  if (localStorage.getItem(splashSeenKey) === '1') {
+    splash.remove();
+    return;
+  }
   if(!['/','','/home'].includes(location.pathname)){ splash.remove(); return; }
   const texts = ['Initialising system…','Loading place database…','Mapping Hyderabad areas…','Building itinerary engine…','Almost ready…','Welcome to BharatNavX!'];
   let ti=0;
@@ -716,6 +665,7 @@ speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 
   setTimeout(closeSplash, 9000);
   function closeSplash(){
+    localStorage.setItem(splashSeenKey, '1');
     speechSynthesis.cancel();
     splash.style.animation='splashOut .8s ease forwards';
     setTimeout(()=>splash.remove(),800);

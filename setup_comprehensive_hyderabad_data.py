@@ -8,13 +8,17 @@ Covers EVERY corner, area, and locality of Hyderabad
 import mysql.connector
 from datetime import datetime
 import json
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Database connection
 def get_connection():
     return mysql.connector.connect(
         host='localhost',
         user='root',
-        password='Keerthipriya@789',
+        password=os.getenv('DB_PASSWORD'),
     )
 
 # COMPREHENSIVE HYDERABAD DATA - ALL AREAS COVERED

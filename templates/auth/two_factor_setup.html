@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Authenticator 2FA Setup · BharatNavX{% endblock %}
+{% block css %}
+<style>
+.twofa-wrap{max-width:920px;margin:0 auto;padding:34px 18px 56px;}
+.twofa-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.06);}
+.twofa-title{font-family:'Poppins',sans-serif;font-size:1.35rem;font-weight:800;margin-bottom:8px;color:#0f172a;}
+.twofa-sub{font-size:.92rem;color:#475569;line-height:1.65;margin-bottom:18px;}
+.twofa-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+.twofa-msg{padding:10px 12px;border-radius:10px;font-size:.86rem;font-weight:600;margin-bottom:12px;}
+.msg-ok{background:#ecfdf5;border:1px solid #34d399;color:#065f46;}
+.msg-err{background:#fff1f2;border:1px solid #fda4af;color:#9f1239;}
+.twofa-qr{width:260px;max-width:100%;border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:10px;}
+.lbl{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin-bottom:6px;}
+.secret{font-family:monospace;font-size:.95rem;color:#0f172a;background:#f8fafc;border:1px solid #e2e8f0;padding:9px 10px;border-radius:8px;word-break:break-all;}
+.inp{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.95rem;outline:none;}
+.inp:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+.btn{padding:10px 14px;border-radius:10px;font-size:.88rem;font-weight:700;border:none;cursor:pointer;}
+.btn-blue{background:#1d4ed8;color:#fff;}
+.btn-ghost{background:#fff;color:#0f172a;border:1px solid #cbd5e1;}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:700;margin-bottom:10px;}
+.badge-on{background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.badge-off{background:#fff7ed;color:#9a3412;border:1px solid #fdba74;}
+@media(max-width:860px){.twofa-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="twofa-wrap">
+  <div class="twofa-card">
+    <h1 class="twofa-title">Authenticator App Security</h1>
+    <p class="twofa-sub">Use Google Authenticator, Microsoft Authenticator, or Authy. After enabling this, every login will ask for your 6-digit authenticator code.</p>
+
+    {% if is_enabled %}
+      <span class="badge badge-on">2FA Enabled</span>
+    {% else %}
+      <span class="badge badge-off">2FA Not Enabled</span>
+    {% endif %}
+
+    {% if message %}<div class="twofa-msg msg-ok">{{ message }}</div>{% endif %}
+    {% if error %}<div class="twofa-msg msg-err">{{ error }}</div>{% endif %}
+
+    <div class="twofa-grid">
+      <div>
+        <label class="lbl">Step 1: Scan QR in Authenticator App</label>
+        {% if qr_url %}
+          <img src="{{ qr_url }}" alt="BharatNavX 2FA QR" class="twofa-qr">
+        {% else %}
+          <p class="twofa-sub">QR unavailable right now. Use manual key below.</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="lbl">Manual Setup Key</label>
+        <div class="secret">{{ totp_secret }}</div>
+
+        <form method="POST" style="margin-top:14px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="lbl">Step 2: Enter 6-digit code from app</label>
+          <input class="inp" name="totp_code" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required>
+          <div class="btn-row">
+            <button class="btn btn-blue" type="submit" name="action" value="enable">Enable 2FA</button>
+            {% if is_enabled %}
+              <button class="btn btn-ghost" type="submit" name="action" value="disable">Disable 2FA</button>
+            {% endif %}
+            <a class="btn btn-ghost" href="{{ url_for('home') }}" style="text-decoration:none;display:inline-flex;align-items:center;">Back to Home</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

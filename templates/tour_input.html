@@ -258,6 +258,7 @@
 </div>
 
 <form action="{{ url_for('generate_plan_page') }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <div class="inp-layout">
 
   <!-- MAIN -->

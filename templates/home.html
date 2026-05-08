@@ -49,6 +49,23 @@
 .hero-p  { font-size:1.05rem; color:rgba(255,255,255,.78); line-height:1.75; margin-bottom:32px; animation:fadeUp .6s var(--ease) .18s both; font-style:italic; }
 .hero-btns { display:flex; gap:12px; flex-wrap:wrap; animation:fadeUp .6s var(--ease) .26s both; }
 
+.user-status-wrap { display:grid; grid-template-columns:1fr; gap:10px; margin:0 0 22px; animation:fadeUp .6s var(--ease) .22s both; }
+.user-chip {
+  border-radius:10px; padding:10px 12px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);
+}
+.user-chip .lbl { font-size:.62rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.55); display:block; margin-bottom:2px; }
+.user-chip .val { font-size:.82rem; font-weight:700; color:#fff; }
+.security-link {
+  display:inline-flex; align-items:center; justify-content:center;
+  margin-bottom:16px; padding:8px 12px; border-radius:8px;
+  font-size:.78rem; font-weight:700; text-decoration:none;
+  color:#fff; background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.25);
+}
+.security-link:hover { background:rgba(255,255,255,.2); }
+
 /* hero search box */
 .hero-search {
   background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
@@ -134,6 +151,7 @@
 @media(max-width:900px){
   .hero-inner{grid-template-columns:1fr;gap:28px;padding:0 16px}
   .hero-h1{font-size:2.2rem}
+  .user-status-wrap{grid-template-columns:1fr}
   .hero-illustration{display:none}
   .hs-row{grid-template-columns:1fr}
   .cat-grid{grid-template-columns:repeat(2,1fr)}
@@ -153,6 +171,12 @@
   <div class="hero-inner">
     <div>
       <div class="hero-badge">✦ Official Hyderabad Tourism Guide</div>
+      <div class="user-status-wrap">
+        <div class="user-chip">
+          <span class="lbl">Explorer Progress</span>
+          <span class="val">{{ badge_name }} · {{ login_streak }} day streak</span>
+        </div>
+      </div>
       <h1 class="hero-h1">
         Explore the<br>
         <span class="accent">City of Pearls</span>
@@ -168,6 +192,7 @@
       <div class="hero-search">
         <div class="hs-title">🗺️ Quick Trip Builder</div>
         <form action="{{ url_for('generate_plan_page') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="hs-row">
             <div class="hs-field">
               <label>Duration</label>
@@ -194,8 +219,8 @@
 
   <div class="hero-strip">
     <div class="hero-strip-inner">
-      <div class="hs-stat anim-up d1"><span class="hs-stat-n">100+</span><span class="hs-stat-l">Verified Places</span></div>
-      <div class="hs-stat anim-up d2"><span class="hs-stat-n">15</span><span class="hs-stat-l">City Areas</span></div>
+      <div class="hs-stat anim-up d1"><span class="hs-stat-n">{{ tourist_count }}+</span><span class="hs-stat-l">Verified Places</span></div>
+      <div class="hs-stat anim-up d2"><span class="hs-stat-n">{{ area_count }}</span><span class="hs-stat-l">City Areas</span></div>
       <div class="hs-stat anim-up d3"><span class="hs-stat-n">8</span><span class="hs-stat-l">Categories</span></div>
       <div class="hs-stat anim-up d4"><span class="hs-stat-n">4.6★</span><span class="hs-stat-l">Avg Rating</span></div>
       <div class="hs-stat anim-up d5"><span class="hs-stat-n">Free</span><span class="hs-stat-l">To Use</span></div>
@@ -267,12 +292,14 @@
     <div class="sr" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:0">
       <div><span class="eyebrow">✦ Top Rated</span>
       <h2 class="sec-title">Featured Places</h2></div>
-      <a href="{{ url_for('locality') }}" class="btn btn-outline">See All 100+ Places →</a>
+      <a href="{{ url_for('locality') }}" class="btn btn-outline">See All {{ tourist_count }}+ Places →</a>
     </div>
     <div class="places-grid" id="placesGrid">
       {% for p in featured_places %}
-      <div class="place-card sr" style="animation-delay:{{ loop.index0 * 0.08 }}s"
-           onmouseenter="speakPlace('{{ p.name|replace("'","") }}','{{ p.description[:80]|replace("'","") }}')">
+       <div class="place-card sr"
+         data-delay="{{ loop.index0 * 0.08 }}"
+         data-speak-name="{{ p.name|e }}"
+         data-speak-desc="{{ p.description[:80]|e }}">
         <div class="place-card-top">
           <div class="pc-cat-row">
             <span class="pc-cat-label">{{ p.category }}</span>
@@ -353,5 +380,15 @@ function setTab(el, type) {
   el.classList.add('on');
   // Could filter places grid here in future
 }
+
+document.querySelectorAll('#placesGrid .place-card').forEach((card) => {
+  const delay = Number(card.dataset.delay || '0') * 80;
+  card.style.animationDelay = `${delay}ms`;
+  card.addEventListener('mouseenter', () => {
+    if (typeof speakPlace === 'function') {
+      speakPlace(card.dataset.speakName || '', card.dataset.speakDesc || '');
+    }
+  });
+});
 </script>
 {% endblock %}

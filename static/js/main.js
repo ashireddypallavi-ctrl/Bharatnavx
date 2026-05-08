@@ -11,7 +11,7 @@ document.addEventListener('click', e => {
   if (!a) return;
   const href = a.getAttribute('href');
   if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto')) return;
-  if (a.closest('#chatBox') || a.closest('#voicePanel')) return;
+  if (a.closest('#chatBox')) return;
   e.preventDefault();
   document.body.style.transition = 'opacity .25s ease';
   document.body.style.opacity = '0';

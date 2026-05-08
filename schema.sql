@@ -424,6 +424,7 @@ CREATE TABLE IF NOT EXISTS users (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     full_name       VARCHAR(100) NOT NULL,
     email           VARCHAR(150) NOT NULL UNIQUE,
+    phone           VARCHAR(20) UNIQUE,
     username        VARCHAR(80)  NOT NULL UNIQUE,
     password_hash   VARCHAR(256) NOT NULL,
     profile_pic     VARCHAR(300) DEFAULT NULL,
@@ -470,23 +471,6 @@ ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT FALSE;
 UPDATE users SET is_admin = 1 WHERE email = 'peddadaramya468@gmail.com';
 SELECT email, is_admin FROM users WHERE email = 'peddadaramya468@gmail.com';
 
--- ════ DEMO ADMIN CREDENTIALS FOR TESTING ════
--- These credentials will be shown on login page for easy testing
--- Regular User: testuser / Test@123
--- Admin User: admin / AdminPass123
--- Email: admin@bharatnavx.com
-
--- First ensure demo users exist (run ONCE only)
--- Regular Demo User
-INSERT INTO users (full_name, username, email, password_hash, is_admin) 
-SELECT 'Test User', 'testuser', 'test@example.com', '7b52009b64fd0a2a49e6d8a939753077792b0554fc1ba1a96f97db2ecdd54e8e', 0
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'testuser');
-
--- Admin Demo User  
-INSERT INTO users (full_name, username, email, password_hash, is_admin) 
-SELECT 'BharatNavX Admin', 'admin', 'admin@bharatnavx.com', 'b84d82e72ff90cc30f2e69ed2f8aafbcc9e54a6c1a86c2e1ef66de24d0f28e4e', 1
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin');
-
 ALTER TABLE `hyderabad_tourism`.`localities_data` 
 ADD COLUMN `id` INT AUTO_INCREMENT PRIMARY KEY FIRST;
 
@@ -498,3 +482,13 @@ CREATE TABLE password_reset_codes (
     used BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS password_reset_codes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  otp_code VARCHAR(6) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;

@@ -1,473 +1,152 @@
-# BharatNavX — Official Smart Tourism Platform for Hyderabad
+# BharatNavX - Documentation Snippets to Keep
 
-> **Production-Ready Smart Tourism Platform | Government-Grade Security | SEO Optimized**
+This file contains only the code and snippets that should be documented for a large codebase.
 
-![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)
-![License](https://img.shields.io/badge/license-Government-blue)
-![Status](https://img.shields.io/badge/status-Production%20Ready-green)
+If your project has thousands of lines, do not paste full source files into docs. Keep only the sections below.
 
----
+## 1) Keep Only These Code Blocks in Documentation
 
-## 🎯 Overview
+1. Environment variable template
+2. Install and run commands
+3. Database bootstrap command
+4. Route summary table (no full controller code)
+5. API request/response examples
+6. One auth flow example (login + 2FA)
+7. One deployment command block
+8. One troubleshooting command block
 
-**BharatNavX** is an official smart tourism platform built for the Government of Telangana to help travelers discover, plan, and experience Hyderabad comprehensively. The platform features AI-powered trip planning, voice assistance, and comprehensive coverage of 40+ areas with 100+ attractions.
+## 2) Environment Template (Keep)
 
-### Key Features
-
-✅ **100+ Tourist Attractions** - Curated places across all Hyderabad neighborhoods  
-✅ **41 Areas Covered** - Historic Old City, Jubilee Hills, Nature zones, and more  
-✅ **AI Trip Planner** - Personalized itineraries based on duration and preferences  
-✅ **Voice Assistant** - Hands-free voice commands with intuitive responses  
-✅ **Comprehensive Search** - Filter by category, area, or specialty  
-✅ **Responsive Design** - Works seamlessly on desktop, tablet, and mobile  
-✅ **Production-Grade Security** - SSL/TLS, CSRF protection, input validation  
-✅ **Google-Certified SEO** - Schema.org markup, XML sitemap, robots.txt  
-
----
-
-## 📊 Architecture
-
-```
-BharatNavX/
-├── 🔐 Security Layer
-│   ├── SSL/TLS Encryption
-│   ├── Password Hashing (bcrypt)
-│   ├── CSRF Token Protection
-│   └── Input Sanitization
-│
-├── 🧠 Application Layer
-│   ├── Flask Backend (Python)
-│   ├── Route Handlers (25+ routes)
-│   ├── AI Trip Planning Algorithm
-│   └── Voice Command Processing
-│
-├── 💾 Database Layer
-│   ├── MySQL (hyderabad_tourism DB)
-│   ├── 41 Area Records
-│   ├── 100+ Tourist Places
-│   └── User Reviews & Analytics
-│
-├── 🎨 Frontend Layer
-│   ├── Responsive HTML5 Templates
-│   ├── CSS3 Animations & Effects
-│   ├── JavaScript Interactions
-│   └── Voice Web API Integration
-│
-└── 📈 Analytics & SEO
-    ├── Google Analytics Integration
-    ├── Schema.org Structured Data
-    ├── Meta Tags & OG:Cards
-    └── Performance Monitoring
+```env
+DB_PASSWORD=your_db_password
+SECRET_KEY=your_random_secret
+SESSION_COOKIE_SECURE=1
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email
+SMTP_PASSWORD=your_app_password
+SMTP_FROM_EMAIL=your_email
+ALLOW_CONSOLE_OTP=0
+ALLOW_CONSOLE_EMAIL=0
+FLASK_DEBUG=0
 ```
 
----
+## 3) Setup and Run Commands (Keep)
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Python 3.8+
-- MySQL 5.7+
-- Modern web browser with microphone support
-
-### Installation
-
-```bash
-# 1. Clone repository
-git clone https://github.com/smartcity/bharatnavx.git
-cd bharatnavx
-
-# 2. Install dependencies
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# 3. Setup database
 mysql -u root -p < schema.sql
-
-# 4. Configure environment
-cp .env.example .env
-# Edit .env with your MySQL credentials and API keys
-
-# 5. Run development server
-python app.py
-
-# 6. Visit in browser
-open http://localhost:5001
-```
-
-### Production Deployment
-
-```bash
-# Using Gunicorn + Nginx
-gunicorn --workers=4 --bind=0.0.0.0:8000 app:app
-
-# Enable SSL/TLS
-# Install Certificate from Let's Encrypt
-# Configure Nginx reverse proxy
-```
-
----
-
-## 📄 Pages & Routes
-
-### Public Pages
-| Route | Purpose | Status |
-|-------|---------|--------|
-| `/` | Home Redirect | ✅ Active |
-| `/home` | Landing Page | ✅ Active |
-| `/tour` | Trip Planner | ✅ Active |
-| `/locality` | Area Explorer | ✅ Active |
-| `/search` | Quick Search | ✅ Active |
-| `/about` | About BharatNavX | ✅ Active |
-| `/privacy` | Privacy Policy | ✅ Active |
-| `/terms` | Terms & Conditions | ✅ Active |
-
-### API Endpoints
-| Route | Method | Purpose |
-|-------|--------|---------|
-| `/api/search` | GET | Search attractions & areas |
-| `/api/chatbot` | POST | AI chatbot responses |
-| `/api/voice-query` | POST | Voice command processing |
-| `/tour/plan` | POST | Generate itinerary |
-
-### Static Files
-| File | Purpose |
-|------|---------|
-| `/robots.txt` | Search engine crawler directive |
-| `/sitemap.xml` | XML sitemap for Google |
-| `/static/css/style.css` | Comprehensive styling system |
-| `/static/js/main.js` | Client-side logic & interactions |
-
----
-
-## 🔍 SEO & Google Integration
-
-### ✅ Implemented
-
-**Schema.org Markup**
-```json
-{
-  "@type": "TouristInformationCenter",
-  "name": "BharatNavX",
-  "url": "https://bharatnavx.in",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Hyderabad",
-    "addressRegion": "Telangana"
-  }
-}
-```
-
-**Meta Tags**
-- og:title, og:description, og:image (Social sharing)
-- twitter:card (Twitter integration)
-- canonical URLs (Duplicate prevention)
-- robots meta (Crawling directives)
-
-**Sitemap**
-- `/sitemap.xml` - Main sitemap
-- 20+ indexed routes
-- Updated daily
-
-**Performance**
-- Cache headers (1-hour browser cache)
-- Gzip compression enabled
-- CDN-ready architecture
-
-### Google Integration Steps
-
-1. **Add to Google Search Console**
-   ```
-   https://search.google.com/search-console
-   → Add Property: https://bharatnavx.in
-   → Verify: Add Meta Tag
-   → Submit Sitemap: /sitemap.xml
-   ```
-
-2. **Enable Google Analytics**
-   ```javascript
-   // Add to base.html
-   <script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>
-   ```
-
-3. **Request Rich Results Review**
-   - Local business schema
-   - Organization schema
-   - Event schema (for attractions)
-
----
-
-## 🛡️ Security Features
-
-### Data Protection
-- ✅ SSL/TLS encryption in transit
-- ✅ bcrypt password hashing
-- ✅ MySQL prepared statements (SQL injection prevention)
-- ✅ CSRF token validation
-- ✅ XSS protection headers
-
-### Access Control
-- ✅ Role-based access (Admin/User)
-- ✅ Session management
-- ✅ Login required for sensitive data
-- ✅ Secure logout functionality
-
-### Server Security
-- ✅ HTTP security headers
-- ✅ Content Security Policy (CSP)
-- ✅ X-Frame-Options: SAMEORIGIN
-- ✅ X-Content-Type-Options: nosniff
-- ✅ Referrer-Policy: strict-origin-when-cross-origin
-
----
-
-## 📱 Responsive Design
-
-- **Desktop** (1200px+): Full layout with side navigation
-- **Tablet** (768px-1199px): Optimized grid layout
-- **Mobile** (320px-767px): Stack-based single column
-
-All components tested on:
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
-
----
-
-## 🎤 Voice Assistant
-
-### Supported Commands
-```
-"Show me heritage sites"
-"Find restaurants near Jubilee Hills"
-"Plan a 3-day trip"
-"Explore Golconda"
-"Show free attractions"
-```
-
-### Browser Support
-- Chrome/Edge: Web Speech API native
-- Firefox: polyfill support
-- Safari: Requires iOS 14.5+
-
----
-
-## 📊 Data Coverage
-
-### 41 Areas Across Hyderabad
-
-**Historic Zone** (3 areas)
-- Old City, Charminar, Golconda
-
-**South Zone** (12 areas)
-- Jubilee Hills, Banjara Hills, Madhapur, Gachibowli, Dilsukhnagar, Secunderabad, Ameerpet, Kondapur, Mehdipatnam, Tolichowki, Abids, Nampally
-
-**North Zone** (8 areas)
-- Kukatpally, JNTU, Miyapur, Manikonda, Hitech City, Medchal, Gajularamaram, Chandanagar
-
-**East Zone** (4 areas)
-- Shamshabad, Karmanghat, Tandur, Bhongir
-
-**West Zone** (4 areas)
-- Somajiguda, Bison Polo, Filmnagar, Kundanbagh
-
-**Nature Zone** (4 areas)
-- Hussain Sagar, Osman Sagar, Durgam Cheruvu, Necklace Road
-
-**Shopping Zone** (6 areas)
-- Laad Bazaar, Abids, Banjara Hills Market, GVK One, Inorbit Mall, Charminar Bazaar
-
-### 100+ Tourist Places
-
-**Heritage** (15 places)
-- Charminar, Golconda Fort, Qutb Shahi Tombs, Falaknuma Palace, Chow Mahhal
-
-**Religious** (10 places)
-- Mecca Masjid, Birla Temple, Chilkur Temple, Jawahar Mosque, Sanghi Temple
-
-**Museums** (8 places)
-- Salar Jung Museum, State Museum, Birla Science Museum
-
-**Food & Dining** (12 places)
-- Paradise Biryani, Shah Ghouse, Hotel Shadab, Karim Bakery
-
-**Nature & Parks** (15 places)
-- KBR Park, Botanical Gardens, Necklace Road, NTR Gardens, Osman Sagar
-
-**Shopping** (12 places)
-- Laad Bazaar, Begum Bazaar, Jubilee Hills Market, Banjara Hills Market
-
-**Entertainment** (8 places)
-- Ramoji Film City, Wonderla Amusement Park, Snow World, Ravindra Bharathi
-
-**Lakes & Waterfront** (4 places)
-- Hussain Sagar, Durgam Cheruvu, Shamshabad Lake
-
----
-
-## 🏗️ Technology Stack
-
-| Component | Technology | Version |
-|-----------|-----------|---------|
-| **Backend** | Python Flask | 2.0+ |
-| **Database** | MySQL | 5.7+ |
-| **Frontend** | HTML5, CSS3, JavaScript | ES6+ |
-| **Auth** | bcrypt + Sessions | Latest |
-| **API** | RESTful JSON | v1 |
-| **Deployment** | Gunicorn + Nginx | Latest |
-| **SSL** | Let's Encrypt | Auto-renew |
-
----
-
-## 📞 Support & Contact
-
-**Technical Support**
-- Email: support@bharatnavx.in
-- Phone: +91-XXXXXXXXXX
-- Portal: https://bharatnavx.in/support
-
-**Social Media**
-- Facebook: @bharatnavx
-- Instagram: @bharatnavx
-- Twitter: @bharatnavx
-
-**Legal & Compliance**
-- Privacy Policy: https://bharatnavx.in/privacy
-- Terms & Conditions: https://bharatnavx.in/terms
-- Government Agreement: [Reference Number]
-
----
-
-## 📜 License & Attribution
-
-**Copyright © 2026** Government of Telangana | Smart City Division
-
-This project is an official government initiative for promoting tourism in Hyderabad. All rights reserved.
-
-**Built with ❤️ for Hyderabad**
-
-### Step 1 — Install Tools
-- VSCode: https://code.visualstudio.com
-- Python 3.10+: https://python.org/downloads
-- MySQL Community Server: https://dev.mysql.com/downloads/mysql
-- MySQL Workbench: https://dev.mysql.com/downloads/workbench
-
-### Step 2 — Install VSCode Extensions
-Open Extensions panel (Ctrl+Shift+X) and install:
-- **Python** (by Microsoft) — required
-- **Pylance** — Python intelligence
-- **MySQL** (by cweijan) — view DB inside VSCode
-- **Thunder Client** — test APIs without Postman
-- **HTML CSS Support** — better HTML editing
-
-### Step 3 — Open Project in VSCode
-```
-File → Open Folder → select your tour_planner folder
-```
-
-### Step 4 — Create Virtual Environment
-Open Terminal: Ctrl+` (backtick)
-```bash
-# Create venv
-python -m venv venv
-
-# Windows activate
-venv\Scripts\activate
-
-# Mac/Linux activate
-source venv/bin/activate
-
-# You'll see (venv) in terminal — it worked
-```
-
-### Step 5 — Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### Step 6 — Setup MySQL Database
-```bash
-mysql -u root -p < schema.sql
-```
-Or open MySQL Workbench → paste and run schema.sql
-
-### Step 7 — Update Password in app.py
-```python
-# Around line 20 in app.py
-DB_CONFIG = {
-    "password": "YOUR_MYSQL_ROOT_PASSWORD",  # ← change this
-}
-```
-
-### Step 8 — Run the App
-```bash
 python app.py
 ```
-Open browser: **http://localhost:5001**
 
-### Step 9 — Create VSCode Debug Config
-Create `.vscode/launch.json`:
-```json
+## 4) Data Sync Commands (Keep)
+
+```powershell
+python sync_localities_csv_to_db.py
+python setup_comprehensive_hyderabad_data.py
+python expand_hyderabad_osm_data.py
+python expand_hyderabad_experiences.py
+python build_hyderabad_full_data.py --export-sql exports/hyderabad_full_dump.sql --export-json exports/hyderabad_snapshot.json
+```
+
+On Windows, you can also run [START_FULL_DATA.bat](START_FULL_DATA.bat) for a one-click full build and export.
+
+## 5) Minimal Route Documentation Format (Keep)
+
+```text
+GET  /home                  -> user home
+GET  /tour                  -> planner form
+POST /tour/plan             -> itinerary result
+GET  /locality              -> locality finder
+GET  /auth/login            -> login page
+POST /auth/login            -> login submit
+GET  /auth/2fa/setup        -> enable/disable 2FA
+POST /auth/2fa/verify       -> verify TOTP code
+```
+
+## 6) API Example Format (Keep)
+
+Request:
+
+```http
+POST /api/chatbot
+Content-Type: application/json
+
 {
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Run Flask",
-      "type": "python",
-      "request": "launch",
-      "module": "flask",
-      "env": { "FLASK_APP": "app.py", "FLASK_DEBUG": "1" },
-      "args": ["run", "--port", "5001"],
-      "jinja": true
-    }
-  ]
+  "message": "Best places in Hyderabad for first day"
 }
 ```
-Press **F5** to run with full debugging.
 
----
+Response:
 
-## 🌐 ALL PAGES AND ROUTES
+```json
+{
+  "reply": "Here are top recommendations...",
+  "places": []
+}
+```
 
-| URL | Method | Page | Description |
-|-----|--------|------|-------------|
-| `/` or `/home` | GET | home.html | Landing page with featured places |
-| `/tour` | GET | tour_input.html | Trip configuration |
-| `/tour/plan` | POST | tour_results.html | Day-wise itinerary |
+## 7) Authentication Flow Snippet (Keep)
 
-## 🔌 ALL API ENDPOINTS
+```text
+1) User submits username/email + password
+2) Server validates hash
+3) If 2FA enabled -> redirect to /auth/2fa/verify
+4) Verify 6-digit TOTP
+5) Create session and redirect to /home or admin dashboard
+```
 
-| Method | URL | Description |
-|--------|-----|-------------|
-| GET | `/api/places` | All places (with filters) |
-| GET | `/api/places/<id>` | Single place detail |
-| POST | `/api/plan` | Generate plan (JSON) |
-| GET | `/api/must-see` | Top 10 must-see |
-| GET | `/api/areas` | All areas with counts |
-| GET | `/api/search?q=text` | Text search |
+## 8) Production Run Snippet (Keep)
 
----
+```bash
+gunicorn -w 4 -b 0.0.0.0:5001 app:app
+```
 
-## 🗄️ DATABASE TABLES
+## 8) Production Checklist (Keep)
 
-| Table | Purpose |
-|-------|---------|
-| `areas` | 15 Hyderabad areas (shared with Member 1) |
-| `tourist_places` | 100+ real places with full data |
-| `daily_plans` | Saved user plans |
+- Set `SECRET_KEY` to a long random value.
+- Use `SESSION_COOKIE_SECURE=1` behind HTTPS.
+- Keep `FLASK_DEBUG=0` in production.
+- Load the database and SMTP credentials from environment variables.
+- Verify the `bharatnavx_auth` and `hyderabad_tourism` databases are reachable before startup.
 
----
+## 9) Troubleshooting Snippets (Keep)
 
-## ✅ DEPLOYMENT CHECKLIST
+```powershell
+# Check markdown docs in repo
+rg --files -g "*.md"
 
-- [ ] MySQL running
-- [ ] `schema.sql` executed (shows "✅ Loaded: X places")
-- [ ] `app.py` password updated
-- [ ] `python app.py` runs without errors
-- [ ] http://localhost:5001 opens home page
-- [ ] Clicking "Plan My Trip" opens /tour
-- [ ] Submitting form opens /tour/plan with itinerary
-- [ ] Day tabs switch without page reload
-- [ ] All API endpoints return JSON at /api/places
+# Reinstall dependencies
+pip install -r requirements.txt
 
----
-*Member 2 · Smart Tour Planner · Hyderabad Smart Tourism 2024*
+# Re-sync locality data
+python sync_localities_csv_to_db.py
+```
+
+## 10) What NOT to Keep in Docs
+
+- Full app.py or auth.py source
+- Huge SQL insert blocks
+- Thousands of lines of CSV content
+- Real passwords, keys, tokens, private emails
+- Internal debug logs
+
+## 11) Rule for Large Projects
+
+Use this rule:
+
+- Document interfaces, not implementations.
+- Keep code samples less than 20 to 40 lines each.
+- Link to file paths instead of copying full code.
+
+Good reference links in this repo:
+
+- [app.py](app.py)
+- [auth.py](auth.py)
+- [schema.sql](schema.sql)
+- [requirements.txt](requirements.txt)
+- [sync_localities_csv_to_db.py](sync_localities_csv_to_db.py)
+
+This is the only style you need for documentation when code is very large.

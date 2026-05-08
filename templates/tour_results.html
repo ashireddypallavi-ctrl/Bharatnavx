@@ -37,6 +37,7 @@
   font-family: 'Inter', sans-serif; border: none;
   text-decoration: none; display: inline-flex; align-items: center;
 }
+.rb-actions-wrap { display:flex; flex-direction:column; gap:10px; }
 .rb-action-btn.outline {
   background: transparent; color: var(--amber);
   border: 1px solid rgba(212,160,23,.5);
@@ -44,6 +45,11 @@
 .rb-action-btn.outline:hover { background: rgba(255,255,255,.08); }
 .rb-action-btn.ghost { background: rgba(255,255,255,.1); color: #fff; }
 .rb-action-btn.ghost:hover { background: rgba(255,255,255,.18); }
+.rb-action-btn.download {
+  background: var(--amber);
+  color: var(--blue3);
+}
+.rb-action-btn.download:hover { background: #f6c646; }
 
 .rb-stats { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
 .rbs {
@@ -268,9 +274,13 @@
       <span class="rb-label">✦ Your Personalised Itinerary</span>
       <h1 class="rb-title"><span class="gold">{{ num_days }}-Day</span> Hyderabad Journey</h1>
       <p class="rb-sub">{{ total_places }} places · {{ free_places }} free entry · {{ total_hours|int }} hours of experiences</p>
-      <div class="rb-actions">
-        <button onclick="window.print()" class="rb-action-btn outline">🖨 Print</button>
-        <a href="{{ url_for('tour_input') }}" class="rb-action-btn ghost">← Modify</a>
+      <div class="rb-actions-wrap">
+        <a href="javascript:void(0)" onclick="downloadItinerary()" class="download-hero-link">⬇ Download itinerary</a>
+        <div class="rb-actions">
+          <button type="button" onclick="window.print()" class="rb-action-btn outline">🖨 Print</button>
+          <button type="button" onclick="downloadItinerary()" class="rb-action-btn download">⬇ Download TXT</button>
+          <a href="{{ url_for('tour_input') }}" class="rb-action-btn ghost">← Modify</a>
+        </div>
       </div>
     </div>
     <div class="rb-stats">
@@ -368,7 +378,12 @@
 
       <div class="dfooter">
         <span>Day {{ d.day }} · {{ d.place_count }} places · {{ d.areas_covered|join(', ') }}</span>
-        <strong>{{ d.total_hours }} hours</strong>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+          {% if d.day_route_url %}
+          <a href="{{ d.day_route_url }}" target="_blank" class="map-a" style="padding:5px 10px;">Open Day Route</a>
+          {% endif %}
+          <strong>{{ d.total_hours }} hours</strong>
+        </div>
       </div>
     </section>
     {% endfor %}
@@ -409,6 +424,14 @@
 </div>
 
 <script>
+const itineraryData = {{ plan | tojson }};
+const itinerarySummary = {
+  numDays: {{ num_days | int }},
+  totalPlaces: {{ total_places | int }},
+  totalHours: {{ total_hours | float }},
+  freePlaces: {{ free_places | int }}
+};
+
 function showDay(n, btn) {
   document.querySelectorAll('.dpanel').forEach(p => p.classList.remove('on'));
   document.querySelectorAll('.dtab').forEach(t => t.classList.remove('on'));
@@ -417,6 +440,51 @@ function showDay(n, btn) {
   document.getElementById('tab' + n)?.classList.add('on');
   document.getElementById('adl' + n)?.classList.add('on');
   window.scrollTo({ top: 180, behavior: 'smooth' });
+}
+
+function downloadItinerary() {
+  const lines = [];
+  const generatedAt = new Date().toLocaleString();
+
+  lines.push('BharatNavX Hyderabad Itinerary');
+  lines.push(`Generated: ${generatedAt}`);
+  lines.push(`Duration: ${itinerarySummary.numDays} days`);
+  lines.push(`Total places: ${itinerarySummary.totalPlaces}`);
+  lines.push(`Free entry places: ${itinerarySummary.freePlaces}`);
+  lines.push(`Estimated hours: ${itinerarySummary.totalHours}`);
+  lines.push('');
+
+  itineraryData.forEach(day => {
+    lines.push(`Day ${day.day}`);
+    lines.push(`Theme: ${day.theme}`);
+    lines.push(`Stops: ${day.place_count}`);
+    lines.push(`Areas: ${(day.areas_covered || []).join(' | ')}`);
+    lines.push(`Hours: ${day.total_hours}`);
+    if (day.day_route_url) {
+      lines.push(`Route: ${day.day_route_url}`);
+    }
+    lines.push('Places:');
+    (day.places || []).forEach((place, index) => {
+      lines.push(`${index + 1}. ${place.name} (${place.category})`);
+      if (place.area_name) lines.push(`   Area: ${place.area_name}`);
+      if (place.timings) lines.push(`   Timings: ${place.timings}`);
+      if (place.address) lines.push(`   Address: ${place.address}`);
+      if (place.google_maps_url) lines.push(`   Maps: ${place.google_maps_url}`);
+      if (place.description) lines.push(`   Notes: ${place.description}`);
+    });
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  const fileName = `bharatnavx-hyderabad-itinerary-${itinerarySummary.numDays}d.txt`;
+  const downloadUrl = URL.createObjectURL(blob);
+  link.href = downloadUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
 }
 
 /* ══════ CELEBRATION CONFETTI ══════ */

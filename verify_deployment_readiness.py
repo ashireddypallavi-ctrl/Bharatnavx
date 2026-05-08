@@ -210,7 +210,7 @@ def check_voice_assistant():
     
     # Check JavaScript file
     if Path('static/js/voice-assistant.js').exists():
-        with open('static/js/voice-assistant.js', 'r') as f:
+        with open('static/js/voice-assistant.js', 'r', encoding='utf-8') as f:
             content = f.read()
             if 'BharatNavXVoiceAssistant' in content:
                 print_success("voice-assistant.js contains BharatNavXVoiceAssistant class")
@@ -223,7 +223,7 @@ def check_voice_assistant():
     
     # Check Python QA data
     if Path('voice_qa_data.py').exists():
-        with open('voice_qa_data.py', 'r') as f:
+        with open('voice_qa_data.py', 'r', encoding='utf-8') as f:
             content = f.read()
             if 'KNOWLEDGE_BASE' in content and 'def get_answer' in content:
                 print_success("voice_qa_data.py contains knowledge base and get_answer function")

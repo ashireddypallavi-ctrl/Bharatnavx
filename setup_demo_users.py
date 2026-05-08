@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Setup demo users for BharatNavX testing"""
+"""Promote an existing BharatNavX user to admin (no demo credentials)."""
 
 import mysql.connector
-import hashlib
 import os
 from dotenv import load_dotenv
 
@@ -13,10 +12,12 @@ DB_USER = "root"
 DB_PASS = os.getenv("DB_PASSWORD")
 DB_AUTH = "bharatnavx_auth"
 
-def hash_password(password):
-    return hashlib.sha256(password.encode()).hexdigest()
+TARGET_ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
 try:
+    if not TARGET_ADMIN_EMAIL:
+        raise ValueError("Set ADMIN_EMAIL in .env to promote an existing user.")
+
     db = mysql.connector.connect(
         host=DB_HOST,
         user=DB_USER,
@@ -35,43 +36,27 @@ try:
         cursor.execute("ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT FALSE")
         db.commit()
         print("[OK] Column added\n")
-    
-    # Setup demo users
-    users_data = [
-        ("Test User", "testuser", "test@example.com", hash_password("Test@123"), 0),
-        ("BharatNavX Admin", "admin", "admin@bharatnavx.com", hash_password("AdminPass123"), 1)
-    ]
-    
-    for full_name, username, email, pwd_hash, is_admin in users_data:
-        cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
-        if cursor.fetchone():
-            print("[*] User '%s' already exists" % username)
-        else:
-            cursor.execute(
-                "INSERT INTO users (full_name, username, email, password_hash, is_admin, is_verified) VALUES (%s, %s, %s, %s, %s, %s)",
-                (full_name, username, email, pwd_hash, is_admin, 1)
-            )
-            db.commit()
-            role = "[ADMIN]" if is_admin else "[USER]"
-            print("[+] Created %s: %s" % (role, username))
-    
-    # Show all demo users
-    print("\n[*] Demo Users Setup:")
+
+    cursor.execute("SELECT id, username, email, is_admin FROM users WHERE email = %s", (TARGET_ADMIN_EMAIL,))
+    user = cursor.fetchone()
+    if not user:
+        raise ValueError(f"No user found with email: {TARGET_ADMIN_EMAIL}. Ask that user to sign up first.")
+
+    if not user.get('is_admin'):
+        cursor.execute("UPDATE users SET is_admin = 1 WHERE id = %s", (user['id'],))
+        db.commit()
+
+    print("\n[OK] Admin role ensured for existing account:")
     print("-" * 70)
-    cursor.execute("SELECT username, email, is_admin FROM users WHERE username IN ('testuser', 'admin')")
-    for row in cursor.fetchall():
-        role = "[ADMIN]" if row['is_admin'] else "[USER]"
-        print("%-15s | %-15s | %s" % (role, row['username'], row['email']))
+    print("Username: %s" % user['username'])
+    print("Email:    %s" % user['email'])
+    print("Role:     ADMIN")
     print("-" * 70)
     
     cursor.close()
     db.close()
-    
-    print("\n[OK] Demo users setup complete!")
-    print("\n[*] Login Credentials:")
-    print("    Regular User: testuser / Test@123")
-    print("    Admin User:   admin / AdminPass123")
-    print("\n[*] Credentials are shown on the login page!")
+
+    print("\n[OK] Done. No hardcoded demo users were created.")
     
 except Exception as e:
     print("[ERROR] %s: %s" % (type(e).__name__, str(e)))

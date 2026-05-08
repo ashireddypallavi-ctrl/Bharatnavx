@@ -76,7 +76,10 @@
         </div>
         <div class="admin-nav-right">
             <span class="admin-user-info">✅ Admin: {{ session.get('full_name', session.get('username', 'Admin')) }}</span>
-            <a href="{{ url_for('auth.logout') }}" class="admin-logout">Logout</a>
+            <form action="{{ url_for('auth.logout') }}" method="POST" style="display:inline;margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="admin-logout" style="background:none;border:none;cursor:pointer;">Logout</button>
+            </form>
         </div>
     </nav>
     <div class="admin-content">
